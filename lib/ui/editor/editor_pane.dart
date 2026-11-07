@@ -1075,7 +1075,7 @@ class _EditorState extends State<_Editor> {
         children: [
           // Header: title + actions
           Container(
-            padding: const EdgeInsets.fromLTRB(24, 16, 16, 16),
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 11),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerLowest,
               border: (tags.isEmpty && _findOpen == false && _findCtrl == null)

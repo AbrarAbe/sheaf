@@ -3,8 +3,7 @@
 
 A local-first Markdown notes desk for the Linux desktop. Your vaults are just
 folders of plain `.md` files — no database, no lock-in. Add multiple vault
-directories in Settings; notes merge newest-first. Built with Flutter + GTK,
-shipped as a self-contained tarball or a portable AppImage.
+directories in Settings; notes merge newest-first. Built with Flutter + GTK.
 
 <img alt="image" src="assets/260923_22h41m46s_screenshot.png">
 </br>
