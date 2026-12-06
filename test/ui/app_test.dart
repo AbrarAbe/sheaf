@@ -1,11 +1,13 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/app.dart';
 import 'package:sheaf/data/settings_repository.dart';
 import 'package:sheaf/data/vault_repository.dart';
+import 'package:sheaf/logic/matugen_theme_service.dart';
 import 'package:sheaf/logic/vault_controller.dart';
+import 'package:sheaf/models/settings.dart';
 import 'package:sheaf/ui/dialogs/welcome_screen.dart';
 
 void main() {
@@ -75,4 +77,72 @@ void main() {
 
     expect(observed, TextScaler.linear(1.5));
   });
+
+  testWidgets('selected Matugen world applies and reloads the generated palette', (tester) async {
+    final controller = makeController();
+    addTearDown(controller.dispose);
+    await tester.runAsync(() async {
+      await controller.initialize();
+      await controller.setThemeWorld('matugen');
+      await controller.setTheme(ThemeSetting.light);
+    });
+
+    final service = MatugenThemeService(filePath: '${tempDir.path}/matugen.json');
+    addTearDown(service.dispose);
+    await tester.runAsync(() async {
+      await File('${tempDir.path}/matugen.json').writeAsString(_matugenJson('#2F4BD7'));
+      await service.load();
+    });
+
+    late Color observedPrimary;
+    await tester.pumpWidget(
+      SheafApp(
+        controller: controller,
+        matugenTheme: service,
+        homeOverride: Builder(
+          builder: (context) {
+            observedPrimary = Theme.of(context).colorScheme.primary;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(observedPrimary, const Color(0xFF2F4BD7));
+
+    await tester.runAsync(() async {
+      await File('${tempDir.path}/matugen.json').writeAsString(_matugenJson('#7A4E22'));
+      await service.load();
+    });
+    await tester.pump();
+
+    expect(observedPrimary, const Color(0xFF7A4E22));
+  });
 }
+
+String _matugenJson(String primary) =>
+    '''
+{
+  "light": {
+    "primary": "$primary",
+    "on_primary": "#FFFFFF",
+    "primary_container": "#E3E9FF",
+    "surface": "#F3F4F7",
+    "on_surface": "#191C24",
+    "on_surface_variant": "#565D6E",
+    "outline_variant": "#D8DDE6",
+    "error": "#B02A30"
+  },
+  "dark": {
+    "primary": "$primary",
+    "on_primary": "#10131F",
+    "primary_container": "#2E3A6E",
+    "surface": "#131110",
+    "on_surface": "#ECE7DC",
+    "on_surface_variant": "#A69F8F",
+    "outline_variant": "#33302A",
+    "error": "#FFC2BE"
+  }
+}
+''';

@@ -48,8 +48,10 @@ class SpyVaultController extends VaultController {
   NewNotePicker newNotePicker = NewNotePicker.builtin;
   final newNotePickers = <NewNotePicker>[];
   final createdNoteCalls = <({String title, String? folder})>[];
+
   /// Records every [duplicateNote] call so parent widget tests can observe it.
   final duplicated = <String>[];
+
   /// When set, [duplicateNote] returns this note instead of fabricating one.
   Note? duplicateResult;
   final openedVaults = <String>[];
@@ -163,6 +165,7 @@ class SpyVaultController extends VaultController {
   Future<void> setThemeWorld(String id) async {
     worlds.add(id);
     themeWorld = id;
+    notifyListeners();
   }
 
   @override

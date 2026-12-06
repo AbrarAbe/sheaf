@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'logic/matugen_theme_service.dart';
 import 'logic/theme_setting_x.dart';
 import 'logic/vault_controller.dart';
 import 'logic/zoom.dart';
+import 'theme/matugen_theme.dart';
 import 'theme/worlds.dart';
 import 'ui/dialogs/welcome_screen.dart';
 import 'ui/shell/shell.dart';
@@ -11,9 +13,13 @@ import 'ui/shell/shell.dart';
 /// applies the app-wide view zoom, and gates between the welcome
 /// (choose-vault) screen and the three-pane shell.
 class SheafApp extends StatelessWidget {
-  const SheafApp({super.key, required this.controller, this.homeOverride});
+  const SheafApp({super.key, required this.controller, this.homeOverride, this.matugenTheme});
 
   final VaultController controller;
+
+  /// Optional live Matugen palette source. When absent or without a valid
+  /// palette, the Matugen world resolves to Quire.
+  final MatugenThemeService? matugenTheme;
 
   /// Injectable test seam replacing the computed home widget.
   final Widget? homeOverride;
@@ -21,14 +27,16 @@ class SheafApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: controller,
+      listenable: Listenable.merge([controller, ?matugenTheme]),
       builder: (context, _) {
         final world = worldById(controller.settings.themeWorld);
+        final matugenPalette = matugenTheme?.palette;
+        final usesMatugen = world.id == 'matugen' && matugenPalette != null;
         return MaterialApp(
           title: 'Sheaf',
           debugShowCheckedModeBanner: false,
-          theme: world.light(),
-          darkTheme: world.dark(),
+          theme: usesMatugen ? buildMatugenLight(matugenPalette) : world.light(),
+          darkTheme: usesMatugen ? buildMatugenDark(matugenPalette) : world.dark(),
           // Theme switches never animate (theming.md).
           themeAnimationDuration: Duration.zero,
           themeMode: toThemeMode(controller.settings.theme),
@@ -54,7 +62,7 @@ class SheafApp extends StatelessWidget {
           home:
               homeOverride ??
               (controller.hasVault
-                  ? Shell(controller: controller)
+                  ? Shell(controller: controller, matugenTheme: matugenTheme)
                   : WelcomeScreen(controller: controller)),
         );
       },

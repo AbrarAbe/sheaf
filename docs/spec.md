@@ -391,6 +391,21 @@ Fonts as offline assets; local font loading (removed).
     parent bullet remains visible when it is followed by an empty indented
     sub-bullet (for example, `- Parent text` followed by `  - `). The source
     note is not modified by the rendering compatibility fix.
+74. **Matugen is an optional runtime theme** — Appearance includes a
+    `Matugen` theme that reads a Matugen-generated Material 3 palette from
+    `~/.config/sheaf/sheaf.json`. The palette provides light and dark
+    roles and Sheaf maps those roles into its existing theme-token path.
+    If the file is missing, malformed, incomplete, or temporarily being
+    rewritten, Sheaf stays on the last valid palette (or Quire before the
+    first valid palette) and never fails to start. When Matugen regenerates
+    the file, a selected `Matugen` theme updates live without restarting
+    Sheaf. Appearance shows `Ready`, `Not configured`, or `Invalid palette`
+    beside the Matugen choice. Each theme choice is presented as a compact
+    card with a three-swatch preview of its accent, surface, and text colors;
+    Matugen shows neutral placeholder swatches until a valid palette exists.
+    When setup is incomplete, an in-app card explains the steps and offers
+    **Copy setup commands** and **Recheck**. Sheaf does not invoke Matugen or
+    choose wallpaper/source colors.
 
 ## Assumptions
 

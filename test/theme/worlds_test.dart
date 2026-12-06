@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/theme/quire_colors.dart';
 import 'package:sheaf/theme/worlds.dart';
 
@@ -9,8 +9,8 @@ void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
 
   group('theme world registry', () {
-    test('ships the launch set of three worlds', () {
-      expect(themeWorlds.map((w) => w.id), containsAll(['quire', 'graphite', 'sepia']));
+    test('ships the built-in worlds plus the runtime Matugen world', () {
+      expect(themeWorlds.map((w) => w.id), containsAll(['quire', 'graphite', 'sepia', 'matugen']));
     });
 
     test('every world builds distinct light and dark themes', () {
@@ -29,14 +29,16 @@ void main() {
       }
     });
 
-    test('worlds are visually distinct from each other', () {
-      final surfaces = {for (final w in themeWorlds) w.id: w.light().colorScheme.surface};
-      expect(surfaces.values.toSet().length, themeWorlds.length);
+    test('built-in worlds are visually distinct from each other', () {
+      final builtIns = themeWorlds.where((world) => world.id != 'matugen');
+      final surfaces = {for (final w in builtIns) w.id: w.light().colorScheme.surface};
+      expect(surfaces.values.toSet().length, builtIns.length);
     });
 
     test('unknown ids fall back to Quire', () {
       expect(worldById('nonexistent').id, 'quire');
       expect(worldById('graphite').id, 'graphite');
+      expect(worldById('matugen').id, 'matugen');
     });
 
     test('labels are user-facing strings', () {

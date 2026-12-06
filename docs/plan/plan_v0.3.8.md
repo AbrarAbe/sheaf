@@ -318,6 +318,87 @@ Each task = one checkbox group = one commit. All tasks are on
 - **Dependencies:** None.
 - **Estimated scope:** S.
 
+### Task 6 — Optional runtime Matugen theme
+
+- [x] Add a pure Matugen palette parser for a documented JSON contract with
+      `light` and `dark` Material 3 role maps. Required roles are `primary`,
+      `on_primary`, `primary_container`, `surface`, `on_surface`,
+      `on_surface_variant`, `outline_variant`, and `error`; hex colors may
+      use `#RRGGBB` or `#AARRGGBB`.
+- [x] Add a `MatugenThemeService` that reads
+      `~/.config/sheaf/sheaf.json`, exposes the last valid palette, and
+      watches the file for Matugen regeneration. Missing, malformed,
+      incomplete, or transiently unreadable files keep the last valid palette
+      and never throw into app startup.
+- [x] Add `Matugen` to the Appearance theme-world picker with stable id
+      `matugen`. Selecting it uses the service palette; before a valid
+      palette exists it resolves to Quire without changing the persisted
+      world id.
+- [x] Map the Matugen roles into Sheaf's existing `buildTokens` theme path so
+      typography, component themes, and `QuireColors` remain consistent.
+      Derived roles use the palette's surface containers, primary container,
+      outline, and alpha washes; no hardcoded Matugen colors live outside
+      `lib/theme`.
+- [x] Make `SheafApp` listen to the Matugen service and rebuild the selected
+      light/dark theme when a valid palette is reloaded. Theme changes remain
+      instant with no animation.
+- [x] Ship a Matugen JSON template plus concise Linux setup documentation
+      so a user can generate `~/.config/sheaf/sheaf.json` from Matugen.
+      Sheaf does not invoke the Matugen CLI.
+- [x] Bundle the template as a Flutter asset and surface setup guidance in
+      Appearance: show `Ready`, `Not configured`, or `Invalid palette` beside
+      the Matugen chip; show a setup card when it is not ready; provide
+      **Copy setup commands** and **Recheck** actions. Copying installs the
+      template and prints the TOML block without editing the user's existing
+      Matugen configuration automatically.
+- [x] Present every theme world as a compact selectable card with a
+      three-swatch accent/surface/text preview. Built-in worlds preview their
+      effective light/dark colors; Matugen previews the generated palette when
+      available and neutral placeholder swatches otherwise. Show runtime
+      status with a semantic colored dot beside the Matugen card.
+- [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
+      to the baseline.
+- **Acceptance criteria:**
+  - [x] `Matugen` appears in the Appearance theme picker and persists as the
+        selected world id.
+  - [x] A valid generated palette controls the primary, surface, text,
+        outline, and error colors in both light and dark modes.
+  - [x] A missing or invalid palette falls back to Quire without a startup
+        error.
+  - [x] A later invalid rewrite keeps the last valid palette.
+  - [x] A valid regenerated palette updates the running app live.
+  - [x] The existing Quire, Graphite, and Sepia worlds are unchanged.
+  - [x] Appearance identifies an unavailable Matugen palette and provides
+        in-app setup commands plus an immediate recheck action.
+  - [x] Theme choices show three-color palette previews and a selected-card
+        treatment; Matugen status uses a semantic indicator.
+- **Verification (TDD: yes):**
+  - [x] `dart-add-unit-test` — JSON parsing, color formats, missing roles,
+        malformed JSON, and service fallback/reload behavior.
+  - `flutter-add-widget-test` — Matugen appears in Appearance, a selected
+        Matugen world applies the generated colors, and setup status/actions
+        guide an unconfigured user.
+- **Files likely touched:**
+  - `lib/theme/matugen_theme.dart` (new)
+  - `lib/logic/matugen_theme_service.dart` (new)
+  - `lib/theme/worlds.dart`
+  - `lib/app.dart`
+  - `lib/main.dart`
+  - `lib/ui/dialogs/widgets/appearance_settings.dart`
+  - `assets/matugen/sheaf.json` (new template)
+  - `docs/integrations/matugen.md` (new setup guide)
+  - `test/theme/matugen_theme_test.dart` (new)
+  - `test/logic/matugen_theme_service_test.dart` (new)
+  - `test/ui/dialogs/settings_dialog_test.dart`
+- **Impact / risk:** `ThemeWorld` and `SheafApp` upstream impact are LOW.
+  `buildTokens` is HIGH because six existing theme builders call it, but
+  Task 6 calls it unchanged and adds no argument or behavior changes.
+  `VaultController` is HIGH but is not edited; the Matugen service remains a
+  separate app-level dependency. No persisted settings schema changes are
+  needed because `themeWorld` already stores a stable string id.
+- **Dependencies:** None.
+- **Estimated scope:** M.
+
 ## Graph and branch gates
 
 - Before editing each task's symbols, run upstream impact with the writable
@@ -360,6 +441,8 @@ Each task = one checkbox group = one commit. All tasks are on
   - `flutter test test/ui/note_list/`
   - `flutter test test/ui/dialogs/settings_dialog_test.dart`
   - `flutter test test/ui/editor/markdown_preview_test.dart`
+  - `flutter test test/theme/matugen_theme_test.dart`
+  - `flutter test test/logic/matugen_theme_service_test.dart`
 - Manual Linux smoke:
   - Directory menu: Trash restores the directory; permanent Delete cannot be
     restored and warns clearly.
@@ -367,3 +450,5 @@ Each task = one checkbox group = one commit. All tasks are on
     absolute path into a terminal.
   - Settings: every category is reachable at narrow and wide widths.
   - Preview: parent bullet remains visible above an empty nested sub-bullet.
+  - Matugen: generate `~/.config/sheaf/sheaf.json`, select Matugen, verify
+    light/dark colors, regenerate it, and verify the running app updates.

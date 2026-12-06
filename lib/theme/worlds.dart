@@ -146,10 +146,15 @@ ThemeData _sepiaDark() {
 }
 
 /// The launch set, ordered as the settings picker shows them.
+///
+/// Matugen is a runtime world: its palette is resolved by `SheafApp` from the
+/// live Matugen service. The registry entry keeps it visible in Appearance;
+/// its fallback builders here are Quire until a valid palette is available.
 final List<ThemeWorld> themeWorlds = [
   ThemeWorld(id: 'quire', label: 'Quire', light: buildQuireLight, dark: buildQuireDark),
   ThemeWorld(id: 'graphite', label: 'Graphite', light: _graphiteLight, dark: _graphiteDark),
   ThemeWorld(id: 'sepia', label: 'Sepia', light: _sepiaLight, dark: _sepiaDark),
+  ThemeWorld(id: 'matugen', label: 'Matugen', light: buildQuireLight, dark: buildQuireDark),
 ];
 
 /// Resolves [id] to a world; unknown ids fall back to the Quire brand set.

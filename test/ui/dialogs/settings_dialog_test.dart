@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sheaf/logic/matugen_theme_service.dart';
 import 'package:sheaf/models/settings.dart';
 import 'package:sheaf/ui/dialogs/settings_dialog.dart';
 
@@ -19,6 +21,7 @@ void main() {
   Future<SpyVaultController> pumpSettings(
     WidgetTester tester, {
     Future<String?> Function()? pickFolder,
+    MatugenThemeService? matugenTheme,
   }) async {
     final controller = SpyVaultController('${tempDir.path}/settings.json');
     addTearDown(controller.dispose);
@@ -29,7 +32,12 @@ void main() {
           builder: (context) => Scaffold(
             body: Center(
               child: FilledButton(
-                onPressed: () => showSettingsDialog(context, controller, pickFolder: pickFolder),
+                onPressed: () => showSettingsDialog(
+                  context,
+                  controller,
+                  pickFolder: pickFolder,
+                  matugenTheme: matugenTheme,
+                ),
                 child: const Text('open'),
               ),
             ),
@@ -60,6 +68,88 @@ void main() {
     expect(find.text('/old/vault'), findsNothing);
   });
 
+  testWidgets('Matugen status and setup card guide an unconfigured user', (tester) async {
+    final service = MatugenThemeService(filePath: '${tempDir.path}/matugen/sheaf.json');
+    addTearDown(service.dispose);
+
+    final controller = await pumpSettings(tester, matugenTheme: service);
+    expect(find.text('Not configured'), findsOneWidget);
+    expect(find.byKey(const Key('matugen-setup-card')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('world-matugen')));
+    await tester.pumpAndSettle();
+
+    expect(controller.settings.themeWorld, 'matugen');
+    expect(find.byKey(const Key('matugen-setup-card')), findsOneWidget);
+    expect(find.text('Matugen setup required'), findsOneWidget);
+    expect(find.byKey(const Key('matugen-copy-setup')), findsOneWidget);
+    expect(find.byKey(const Key('matugen-recheck')), findsOneWidget);
+  });
+
+  testWidgets('Copy setup commands includes the template and TOML block', (tester) async {
+    Object? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = call.arguments['text'];
+      }
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    final service = MatugenThemeService(filePath: '${tempDir.path}/matugen/sheaf.json');
+    addTearDown(service.dispose);
+    await pumpSettings(tester, matugenTheme: service);
+    await tester.tap(find.byKey(const Key('world-matugen')));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('matugen-copy-setup')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('matugen-copy-setup')));
+    await tester.pumpAndSettle();
+
+    expect(copied, contains('~/.config/matugen/templates/sheaf.json'));
+    expect(copied, contains("output_path = '~/.config/sheaf/sheaf.json'"));
+    expect(copied, contains('[templates.sheaf]'));
+    expect(copied, contains('matugen image /path/to/wallpaper.jpg'));
+  });
+
+  testWidgets('Recheck discovers a generated Matugen palette', (tester) async {
+    final service = MatugenThemeService(filePath: '${tempDir.path}/matugen/sheaf.json');
+    addTearDown(service.dispose);
+    await pumpSettings(tester, matugenTheme: service);
+    await tester.tap(find.byKey(const Key('world-matugen')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('matugen-setup-card')), findsOneWidget);
+
+    await tester.runAsync(() async {
+      await Directory('${tempDir.path}/matugen').create(recursive: true);
+      await File('${tempDir.path}/matugen/sheaf.json').writeAsString(_validMatugenJson);
+    });
+    await tester.ensureVisible(find.byKey(const Key('matugen-recheck')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('matugen-recheck')));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+
+    expect(service.status, MatugenThemeStatus.ready);
+    expect(find.text('Ready'), findsOneWidget);
+    expect(find.byKey(const Key('world-status-matugen')), findsOneWidget);
+    expect(find.byKey(const Key('matugen-setup-card')), findsNothing);
+    final matugenPrimary = tester.widget<ColoredBox>(
+      find.byKey(const Key('world-preview-matugen-0')),
+    );
+    expect(matugenPrimary.color, const Color(0xFF2F4BD7));
+  });
+
   testWidgets('choosing Light calls setTheme', (tester) async {
     final controller = await pumpSettings(tester);
 
@@ -75,6 +165,26 @@ void main() {
     expect(find.text('Quire'), findsOneWidget);
     expect(find.text('Graphite'), findsOneWidget);
     expect(find.text('Sepia'), findsOneWidget);
+    expect(find.text('Matugen'), findsOneWidget);
+    for (final world in ['quire', 'graphite', 'sepia', 'matugen']) {
+      expect(find.byKey(Key('world-preview-$world-0')), findsOneWidget);
+      expect(find.byKey(Key('world-preview-$world-1')), findsOneWidget);
+      expect(find.byKey(Key('world-preview-$world-2')), findsOneWidget);
+    }
+
+    // Unselected cards still render their real palette image.
+    final graphitePrimary = tester.widget<ColoredBox>(
+      find.byKey(const Key('world-preview-graphite-0')),
+    );
+    expect(graphitePrimary.color, const Color(0xFF3E4C59));
+    final graphiteSurface = tester.widget<ColoredBox>(
+      find.byKey(const Key('world-preview-graphite-1')),
+    );
+    expect(graphiteSurface.color, const Color(0xFFF4F5F6));
+    for (var index = 0; index < 3; index++) {
+      final swatch = find.byKey(Key('world-preview-graphite-$index'));
+      expect(tester.getSize(swatch).height, 56);
+    }
 
     await tester.tap(find.text('Graphite'));
     await tester.pump();
@@ -89,6 +199,8 @@ void main() {
       expect(controller.settings.editorFontSize, 16.0);
 
       // Drag the slider right; any change lands inside the documented range.
+      await tester.ensureVisible(find.byKey(const Key('type-size-slider')));
+      await tester.pumpAndSettle();
       await tester.drag(find.byKey(const Key('type-size-slider')), const Offset(60, 0));
       await tester.pump();
 
@@ -100,10 +212,14 @@ void main() {
     testWidgets('zoom stepper steps and resets', (tester) async {
       final controller = await pumpSettings(tester);
 
+      await tester.ensureVisible(find.byKey(const Key('zoom-in')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('zoom-in')));
       await tester.pump();
       expect(controller.settings.zoomFactor, closeTo(1.1, 1e-9));
 
+      await tester.ensureVisible(find.byKey(const Key('zoom-reset')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('zoom-reset')));
       await tester.pump();
       expect(controller.settings.zoomFactor, 1.0);
@@ -120,6 +236,8 @@ void main() {
     final controller = await pumpSettings(tester);
     expect(controller.settings.showWindowControls, isTrue);
 
+    await tester.ensureVisible(find.byKey(const Key('window-controls-switch')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('window-controls-switch')));
     await tester.pump();
 
@@ -239,3 +357,28 @@ void main() {
     expect(notes.dy - appearance.dy - appearanceHeight, closeTo(5, 0.01));
   });
 }
+
+const String _validMatugenJson = '''
+{
+  "light": {
+    "primary": "#2F4BD7",
+    "on_primary": "#FFFFFF",
+    "primary_container": "#E3E9FF",
+    "surface": "#F3F4F7",
+    "on_surface": "#191C24",
+    "on_surface_variant": "#565D6E",
+    "outline_variant": "#D8DDE6",
+    "error": "#B02A30"
+  },
+  "dark": {
+    "primary": "#93A8F0",
+    "on_primary": "#10131F",
+    "primary_container": "#2E3A6E",
+    "surface": "#131110",
+    "on_surface": "#ECE7DC",
+    "on_surface_variant": "#A69F8F",
+    "outline_variant": "#33302A",
+    "error": "#FFC2BE"
+  }
+}
+''';

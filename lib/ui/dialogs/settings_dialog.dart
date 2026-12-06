@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../logic/matugen_theme_service.dart';
 import '../../logic/vault_controller.dart';
 import 'welcome_screen.dart';
 import 'widgets/appearance_settings.dart';
@@ -27,21 +28,24 @@ Future<void> showSettingsDialog(
   BuildContext context,
   VaultController controller, {
   Future<String?> Function()? pickFolder,
+  MatugenThemeService? matugenTheme,
 }) {
   return showDialog(
     context: context,
     builder: (_) => _SettingsDialog(
       controller: controller,
       pickFolder: pickFolder ?? WelcomeScreen.defaultPickFolder,
+      matugenTheme: matugenTheme,
     ),
   );
 }
 
 class _SettingsDialog extends StatefulWidget {
-  const _SettingsDialog({required this.controller, required this.pickFolder});
+  const _SettingsDialog({required this.controller, required this.pickFolder, this.matugenTheme});
 
   final VaultController controller;
   final Future<String?> Function() pickFolder;
+  final MatugenThemeService? matugenTheme;
 
   @override
   State<_SettingsDialog> createState() => _SettingsDialogState();
@@ -78,7 +82,10 @@ class _SettingsDialogState extends State<_SettingsDialog> {
             child: SizedBox(
               width: contentWidth,
               child: switch (_category) {
-                SettingsCategory.appearance => AppearanceSettings(controller: widget.controller),
+                SettingsCategory.appearance => AppearanceSettings(
+                  controller: widget.controller,
+                  matugenTheme: widget.matugenTheme,
+                ),
                 SettingsCategory.notes => NotesSettings(controller: widget.controller),
                 SettingsCategory.vault => VaultSettings(
                   controller: widget.controller,
