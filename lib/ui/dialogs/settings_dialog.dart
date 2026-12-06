@@ -107,7 +107,15 @@ class _SettingsDialogState extends State<_SettingsDialog> {
                   SizedBox(
                     key: const Key('settings-navigation-vertical'),
                     width: 144,
-                    child: ListView(padding: EdgeInsets.zero, children: categories),
+                    child: ListView(
+                      padding: EdgeInsets.zero,
+                      children: [
+                        for (var index = 0; index < categories.length; index++) ...[
+                          categories[index],
+                          if (index < categories.length - 1) const SizedBox(height: 5),
+                        ],
+                      ],
+                    ),
                   ),
                   const VerticalDivider(width: 16),
                   Expanded(child: page),

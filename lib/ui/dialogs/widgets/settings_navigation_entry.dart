@@ -28,7 +28,7 @@ class SettingsNavigationEntry extends StatelessWidget {
         onTap: onTap,
         hoverColor: theme.colorScheme.onSurface.withValues(alpha: 0.04),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: Text(
             label,
             style: GoogleFonts.hankenGrotesk(

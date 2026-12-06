@@ -230,5 +230,12 @@ void main() {
     expect(contentSize.height, lessThanOrEqualTo(340));
     expect(find.byKey(const Key('settings-navigation-vertical')), findsOneWidget);
     expect(find.byKey(const Key('settings-navigation-horizontal')), findsNothing);
+
+    final appearance = tester.getTopLeft(find.byKey(const Key('settings-category-appearance')));
+    final notes = tester.getTopLeft(find.byKey(const Key('settings-category-notes')));
+    final appearanceHeight = tester
+        .getSize(find.byKey(const Key('settings-category-appearance')))
+        .height;
+    expect(notes.dy - appearance.dy - appearanceHeight, closeTo(5, 0.01));
   });
 }
