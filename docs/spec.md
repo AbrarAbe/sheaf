@@ -4,8 +4,9 @@ Milestone history: v0.1 ("the desk") shipped as `v0.1.0`; v0.2
 ("the editor") shipped; v0.3 ("polish & power") shipped; v0.3.1
 ("paper cuts") shipped; v0.3.2 ("no surprises") shipped; v0.3.3
 ("type-first") shipped; v0.3.4 ("sticky state") shipped; v0.3.5
-("steady") is the current release. This revision brings the spec up to
-v0.3.5 and records the deferred items still open.
+("steady") shipped; v0.3.6 ("deliberate") shipped; v0.3.7 ("tactile")
+shipped. This revision records the planned v0.3.8 ("explicit") behaviors
+and keeps the deferred items still open.
 
 ## Objective
 
@@ -364,6 +365,32 @@ Fonts as offline assets; local font loading (removed).
     cut, formatting) operate on the character under the pointer rather than
     wherever the caret happened to be. A right-click inside an active selection
     is left alone, preserving cut/copy of that selection.
+
+## User stories — v0.3.8 "explicit" (planned)
+
+69. **Directory trash and permanent delete are separate actions** — a
+    directory row exposes both `Trash` and `Delete`, matching the note-list
+    distinction. `Trash` moves the directory and all of its contents to the
+    recoverable Trash view; `Delete` permanently removes the directory
+    without creating a trash entry and requires a destructive confirmation
+    that names the directory and states that the action cannot be undone.
+70. **Duplicate a note from its context menu** — `Duplicate` creates a sibling
+    note in the same directory with an unambiguous unique filename and an
+    identical body. The original remains unchanged, and the duplicate starts
+    unpinned.
+71. **Copy a note's absolute file path** — `Copy path` in the note context
+    menu copies the selected note's absolute path to the clipboard and
+    confirms the action with a toast. It copies a path; it does not create or
+    write a file.
+72. **Settings are navigated by category** — the Settings dialog has a
+    persistent left sidebar with `Appearance`, `Notes`, `Vault`, and
+    `Keyboard Shortcuts`. Selecting a category shows that category as its own
+    page; the sidebar remains present at narrow widths. Category selection is
+    dialog-local UI state and does not change the persisted settings schema.
+73. **An empty nested list item never hides its parent** — in Preview, a
+    parent bullet remains visible when it is followed by an empty indented
+    sub-bullet (for example, `- Parent text` followed by `  - `). The source
+    note is not modified by the rendering compatibility fix.
 
 ## Assumptions
 
