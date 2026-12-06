@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/models/note.dart';
+import 'package:sheaf/ui/common/corner_toast.dart';
 import 'package:sheaf/ui/note_list/list_pane.dart';
 
 import '../../helpers/spy_vault_controller.dart';
@@ -10,6 +11,8 @@ Note _note(String title) =>
     Note(path: '$title.md', title: title, body: '$title body', updatedAt: null);
 
 void main() {
+  tearDown(CornerToast.reset);
+
   Future<SpyVaultController> pumpList(WidgetTester tester) async {
     final controller = SpyVaultController('/tmp/sheaf_spy_settings.json');
     addTearDown(controller.dispose);
@@ -38,9 +41,24 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Info'), findsOneWidget);
+      expect(find.text('Duplicate'), findsOneWidget);
       expect(find.text('Trash'), findsOneWidget);
       expect(find.text('Delete'), findsOneWidget);
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      expect(find.byIcon(Icons.copy_all_outlined), findsOneWidget);
+    });
+
+    testWidgets('tapping Duplicate creates one sibling note', (tester) async {
+      final controller = await pumpList(tester);
+
+      await tester.tap(find.text('Alpha'), buttons: kSecondaryButton, warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Duplicate'));
+      await tester.pumpAndSettle();
+
+      expect(controller.duplicated, ['Alpha.md']);
+      expect(find.text('Duplicated "Alpha"'), findsOneWidget);
     });
 
     testWidgets('tapping Info opens NoteInfoDialog', (tester) async {

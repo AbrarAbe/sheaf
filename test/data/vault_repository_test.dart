@@ -137,6 +137,55 @@ void main() {
     });
   });
 
+  group('duplicateNote', () {
+    test('creates a sibling in the same directory with identical body bytes', () async {
+      const body = '# Draft\n\nKeep **this** exactly.\nwith a trailing newline\n';
+      final source = await vault.createNote(title: 'Draft', folder: 'work', body: body);
+
+      final dup = await vault.duplicateNote(source.path);
+
+      // Same directory, unique sibling name (existing convention).
+      expect(dup.path, 'work/Draft-2.md');
+      expect(dup.path, isNot(source.path));
+      // The sibling exists on disk and the source is left untouched.
+      expect(vault.fileOf(dup.path).existsSync(), isTrue);
+      expect(vault.fileOf(source.path).existsSync(), isTrue);
+      // Body matches byte-for-byte and string-for-string.
+      expect(
+        vault.fileOf(dup.path).readAsBytesSync(),
+        vault.fileOf(source.path).readAsBytesSync(),
+      );
+      expect(dup.body, body);
+      expect((await vault.readNote(source.path)).body, body);
+    });
+
+    test('increments original-2, original-3 when the sibling name is taken', () async {
+      final source = await vault.createNote(title: 'Plan', body: 'first body');
+      // A pre-existing sibling already holds the -2 name.
+      await vault.writeNote('Plan-2.md', 'already here');
+
+      final first = await vault.duplicateNote(source.path);
+      expect(first.path, 'Plan-3.md');
+      expect(first.body, 'first body');
+
+      final second = await vault.duplicateNote(source.path);
+      expect(second.path, 'Plan-4.md');
+      expect(second.body, 'first body');
+    });
+
+    test('duplicate is unpinned and the original keeps its pin', () async {
+      final source = await vault.createNote(title: 'Pinned', body: 'body');
+      await vault.setPinned(source.path, true);
+
+      final dup = await vault.duplicateNote(source.path);
+
+      final pins = await vault.pinnedPaths();
+      // Original pin is unchanged; the duplicate never became pinned.
+      expect(pins, {source.path});
+      expect(pins.contains(dup.path), isFalse);
+    });
+  });
+
   group('folders', () {
     test('folderTree lists nested folders only', () async {
       await vault.createFolder('work');

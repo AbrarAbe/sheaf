@@ -48,6 +48,10 @@ class SpyVaultController extends VaultController {
   NewNotePicker newNotePicker = NewNotePicker.builtin;
   final newNotePickers = <NewNotePicker>[];
   final createdNoteCalls = <({String title, String? folder})>[];
+  /// Records every [duplicateNote] call so parent widget tests can observe it.
+  final duplicated = <String>[];
+  /// When set, [duplicateNote] returns this note instead of fabricating one.
+  Note? duplicateResult;
   final openedVaults = <String>[];
   List<TrashEntry> entries = const [];
   List<Note> fakeNotes = const [];
@@ -214,6 +218,37 @@ class SpyVaultController extends VaultController {
     createdNoteCalls.add((title: title, folder: folder));
     final rel = (folder == null || folder.isEmpty) ? '$title.md' : '$folder/$title.md';
     return Note(path: rel, title: title, body: body ?? '');
+  }
+
+  @override
+  Future<Note> duplicateNote(String relPath) async {
+    duplicated.add(relPath);
+    final result = duplicateResult ?? _fabricateDuplicate(relPath);
+    // Mirrors the real refresh: the duplicate becomes visible in the list.
+    fakeNotes = [...fakeNotes, result];
+    return result;
+  }
+
+  /// Builds the sibling the real repository would produce, based on the source
+  /// already in [fakeNotes] (falling back to an empty body when absent).
+  Note _fabricateDuplicate(String relPath) {
+    final slash = relPath.lastIndexOf('/');
+    final dir = slash == -1 ? '' : relPath.substring(0, slash + 1);
+    final name = slash == -1 ? relPath : relPath.substring(slash + 1);
+    final base = name.endsWith('.md') ? name.substring(0, name.length - 3) : name;
+
+    Note? source;
+    for (final n in fakeNotes) {
+      if (n.path == relPath) source = n;
+    }
+
+    var n = 2;
+    var candidate = '$dir$base-$n.md';
+    while (fakeNotes.any((note) => note.path == candidate)) {
+      n++;
+      candidate = '$dir$base-$n.md';
+    }
+    return Note(path: candidate, title: source?.title ?? base, body: source?.body ?? '');
   }
 
   @override

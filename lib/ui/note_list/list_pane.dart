@@ -75,6 +75,20 @@ class _ListPaneState extends State<ListPane> {
     );
   }
 
+  /// Creates a sibling copy of [note] and confirms the result with a toast.
+  Future<void> _onDuplicate(Note note) async {
+    final duplicate = await showLoadingOverlay(
+      context,
+      widget.controller.duplicateNote(note.path),
+    );
+    if (!mounted) return;
+    CornerToast.show(
+      context,
+      message: 'Duplicated "${duplicate.title}"',
+      icon: Icons.copy_all_outlined,
+    );
+  }
+
   /// Permanently deletes [note] after a confirmation dialog.
   Future<void> _onDelete(Note note) async {
     final confirmed = await showConfirmDeleteDialog(
@@ -367,6 +381,7 @@ class _ListPaneState extends State<ListPane> {
       onTogglePin: () => controller.togglePin(note.path),
       onTrash: () => _onTrash(note),
       onDelete: () => _onDelete(note),
+      onDuplicate: () => _onDuplicate(note),
       onInfoTap: () => _showNoteInfo(note),
       showDirectory: controller.selectedFolder == null && controller.selectedTag == null,
     ),

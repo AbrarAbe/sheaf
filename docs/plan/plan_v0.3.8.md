@@ -158,30 +158,30 @@ Each task = one checkbox group = one commit. All tasks are on
 
 ### Task 2 — Duplicate a note from the context menu
 
-- [ ] Add `VaultRepository.duplicateNote(String relPath)` that reads the
+- [x] Add `VaultRepository.duplicateNote(String relPath)` that reads the
       source note, creates a unique sibling `.md` file in the same directory
       with identical body content, and returns the new note.
-- [ ] Add `VaultController.duplicateNote(String relPath)` that routes to the
+- [x] Add `VaultController.duplicateNote(String relPath)` that routes to the
       owning repository, refreshes the vault, and returns the duplicate.
-- [ ] Add `Duplicate` to the note context menu, placed before the destructive
+- [x] Add `Duplicate` to the note context menu, placed before the destructive
       actions and near the non-destructive file operations.
-- [ ] The duplicate is not pinned; the original note and its pin state are
+- [x] The duplicate is not pinned; the original note and its pin state are
       unchanged. A success toast identifies the duplicate.
-- [ ] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
+- [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
       to the baseline.
 - **Acceptance criteria:**
-  - [ ] `Duplicate` appears in the note context menu and creates exactly one
+  - [x] `Duplicate` appears in the note context menu and creates exactly one
         sibling note.
-  - [ ] The duplicate body equals the source body.
-  - [ ] Filename uniqueness follows the existing convention when the source
+  - [x] The duplicate body equals the source body.
+  - [x] Filename uniqueness follows the existing convention when the source
         name already exists.
-  - [ ] The duplicate is unpinned and the original remains pinned if it was.
-  - [ ] The duplicate appears after refresh; the original file is unchanged.
+  - [x] The duplicate is unpinned and the original remains pinned if it was.
+  - [x] The duplicate appears after refresh; the original file is unchanged.
 - **Verification (TDD: yes):**
-  - [ ] `dart-add-unit-test` — repository duplicate body, same-directory
+  - [x] `dart-add-unit-test` — repository duplicate body, same-directory
         placement, unique filename, and unpinned state.
-  - [ ] `dart-add-unit-test` — controller refresh/return behavior.
-  - [ ] `flutter-add-widget-test` — menu entry invokes duplicate once and
+  - [x] `dart-add-unit-test` — controller refresh/return behavior.
+  - [x] `flutter-add-widget-test` — menu entry invokes duplicate once and
         reports success.
 - **Files likely touched:**
   - `lib/data/vault_repository.dart`

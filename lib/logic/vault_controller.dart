@@ -261,6 +261,14 @@ class VaultController extends ChangeNotifier {
     await refresh();
   }
 
+  /// Creates a sibling copy of [relPath], refreshes the vault, and returns
+  /// the duplicate. The duplicate starts unpinned.
+  Future<Note> duplicateNote(String relPath) async {
+    final duplicate = await _requireVault().duplicateNote(relPath);
+    await refresh();
+    return duplicate;
+  }
+
   Future<void> createFolder(String name) async {
     final base = selectedFolder;
     final rel = base == null || base.isEmpty ? name : '$base/$name';

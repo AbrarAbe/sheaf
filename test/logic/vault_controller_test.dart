@@ -368,6 +368,52 @@ void main() {
     });
   });
 
+  group('duplicateNote (Task 2)', () {
+    test('delegates to the repository, refreshes, and returns the duplicate', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      const body = '# Draft\n\nBody text.';
+      final source = await controller.createNote(title: 'Draft', folder: 'work', body: body);
+
+      final dup = await controller.duplicateNote(source.path);
+
+      // Delegated to the repo: same directory, unique sibling name, same body.
+      expect(dup.path, 'work/Draft-2.md');
+      expect(dup.body, body);
+      expect(dup.path, isNot(source.path));
+      // Refresh surfaced the duplicate alongside the unchanged original.
+      final paths = controller.notes.map((n) => n.path).toList();
+      expect(paths, containsAll([source.path, dup.path]));
+      expect(controller.notes.singleWhere((n) => n.path == dup.path).body, body);
+    });
+
+    test('duplicate of a pinned note is unpinned; original stays pinned', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final source = await controller.createNote(title: 'Pinned', body: 'body');
+      await controller.togglePin(source.path);
+      expect(controller.isPinned(source.path), isTrue);
+
+      final dup = await controller.duplicateNote(source.path);
+
+      expect(controller.isPinned(source.path), isTrue);
+      expect(controller.isPinned(dup.path), isFalse);
+      expect(controller.pinnedPaths, {source.path});
+    });
+
+    test('throws StateError when no vault is open', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+
+      await expectLater(controller.duplicateNote('ghost.md'), throwsStateError);
+    });
+  });
+
   group('refresh resilience (vault vanishes mid-life)', () {
     test('refresh is a no-op when the vault folder no longer exists', () async {
       final dir = Directory('${tempDir.path}/gone')..createSync();
