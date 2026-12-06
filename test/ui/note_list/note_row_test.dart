@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/models/note.dart';
@@ -42,10 +43,12 @@ void main() {
 
       expect(find.text('Info'), findsOneWidget);
       expect(find.text('Duplicate'), findsOneWidget);
+      expect(find.text('Copy path'), findsOneWidget);
       expect(find.text('Trash'), findsOneWidget);
       expect(find.text('Delete'), findsOneWidget);
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
       expect(find.byIcon(Icons.copy_all_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.content_copy_outlined), findsOneWidget);
     });
 
     testWidgets('tapping Duplicate creates one sibling note', (tester) async {
@@ -59,6 +62,37 @@ void main() {
 
       expect(controller.duplicated, ['Alpha.md']);
       expect(find.text('Duplicated "Alpha"'), findsOneWidget);
+    });
+
+    testWidgets('tapping Copy path copies the absolute file path', (tester) async {
+      Object? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = call.arguments['text'];
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      final controller = await pumpList(tester);
+      await tester.tap(find.text('Alpha'), buttons: kSecondaryButton, warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Copy path'));
+      await tester.pumpAndSettle();
+
+      expect(copied, controller.fileOf('Alpha.md').path);
+      expect(find.text('Copied path to clipboard'), findsOneWidget);
+      expect(controller.duplicated, isEmpty);
+      expect(controller.deletedPermanently, isNull);
     });
 
     testWidgets('tapping Info opens NoteInfoDialog', (tester) async {

@@ -89,6 +89,18 @@ class _ListPaneState extends State<ListPane> {
     );
   }
 
+  /// Copies [note]'s absolute filesystem path to the clipboard.
+  Future<void> _onCopyPath(Note note) async {
+    final absolutePath = widget.controller.fileOf(note.path).path;
+    await Clipboard.setData(ClipboardData(text: absolutePath));
+    if (!mounted) return;
+    CornerToast.show(
+      context,
+      message: 'Copied path to clipboard',
+      icon: Icons.content_copy_outlined,
+    );
+  }
+
   /// Permanently deletes [note] after a confirmation dialog.
   Future<void> _onDelete(Note note) async {
     final confirmed = await showConfirmDeleteDialog(
@@ -382,6 +394,7 @@ class _ListPaneState extends State<ListPane> {
       onTrash: () => _onTrash(note),
       onDelete: () => _onDelete(note),
       onDuplicate: () => _onDuplicate(note),
+      onCopyPath: () => _onCopyPath(note),
       onInfoTap: () => _showNoteInfo(note),
       showDirectory: controller.selectedFolder == null && controller.selectedTag == null,
     ),

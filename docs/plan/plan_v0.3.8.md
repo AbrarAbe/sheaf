@@ -202,22 +202,22 @@ Each task = one checkbox group = one commit. All tasks are on
 
 ### Task 3 — Copy a note's absolute path
 
-- [ ] Add `Copy path` to the note context menu beside `Duplicate`.
-- [ ] Resolve the selected note's owning-vault absolute path, copy it via
+- [x] Add `Copy path` to the note context menu beside `Duplicate`.
+- [x] Resolve the selected note's owning-vault absolute path, copy it via
       `Clipboard.setData`, and show a confirmation toast.
-- [ ] Copying a path must not create, rename, or write any vault file.
-- [ ] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
+- [x] Copying a path must not create, rename, or write any vault file.
+- [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
       to the baseline.
 - **Acceptance criteria:**
-  - [ ] `Copy path` appears in the note context menu.
-  - [ ] The clipboard receives the note's absolute filesystem path, including
+  - [x] `Copy path` appears in the note context menu.
+  - [x] The clipboard receives the note's absolute filesystem path, including
         its `.md` filename.
-  - [ ] No repository or controller mutation occurs.
-  - [ ] A confirmation toast is shown after a successful copy.
+  - [x] No repository or controller mutation occurs.
+  - [x] A confirmation toast is shown after a successful copy.
 - **Verification (TDD: yes for the clipboard seam):**
-  - [ ] `flutter-add-widget-test` — mock the platform clipboard channel and
+  - [x] `flutter-add-widget-test` — mock the platform clipboard channel and
         assert the exact absolute path copied.
-  - [ ] Existing editor clipboard test pattern in
+  - [x] Existing editor clipboard test pattern in
         `test/ui/editor/editor_pane_test.dart` is reused.
 - **Files likely touched:**
   - `lib/ui/note_list/widgets/note_row.dart`
