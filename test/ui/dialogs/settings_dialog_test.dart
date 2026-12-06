@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/models/settings.dart';
 import 'package:sheaf/ui/dialogs/settings_dialog.dart';
 
@@ -29,11 +29,7 @@ void main() {
           builder: (context) => Scaffold(
             body: Center(
               child: FilledButton(
-                onPressed: () => showSettingsDialog(
-                  context,
-                  controller,
-                  pickFolder: pickFolder,
-                ),
+                onPressed: () => showSettingsDialog(context, controller, pickFolder: pickFolder),
                 child: const Text('open'),
               ),
             ),
@@ -46,14 +42,22 @@ void main() {
     return controller;
   }
 
-  testWidgets('shows current vault path and theme options', (tester) async {
+  Future<void> openCategory(WidgetTester tester, SettingsCategory category) async {
+    await tester.tap(find.byKey(Key('settings-category-${category.name}')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows category navigation and the appearance page by default', (tester) async {
     await pumpSettings(tester);
 
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('/old/vault'), findsOneWidget);
+    for (final category in SettingsCategory.values) {
+      expect(find.text(category.label), findsOneWidget);
+    }
     expect(find.text('System'), findsOneWidget);
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('/old/vault'), findsNothing);
   });
 
   testWidgets('choosing Light calls setTheme', (tester) async {
@@ -65,9 +69,7 @@ void main() {
     expect(controller.themes.last, ThemeSetting.light);
   });
 
-  testWidgets('world picker lists the launch set and persists selection', (
-    tester,
-  ) async {
+  testWidgets('world picker lists the launch set and persists selection', (tester) async {
     final controller = await pumpSettings(tester);
 
     expect(find.text('Quire'), findsOneWidget);
@@ -82,17 +84,12 @@ void main() {
   });
 
   group('type settings (story 16 / task 14)', () {
-    testWidgets('type size slider persists the editor base size', (
-      tester,
-    ) async {
+    testWidgets('type size slider persists the editor base size', (tester) async {
       final controller = await pumpSettings(tester);
       expect(controller.settings.editorFontSize, 16.0);
 
       // Drag the slider right; any change lands inside the documented range.
-      await tester.drag(
-        find.byKey(const Key('type-size-slider')),
-        const Offset(60, 0),
-      );
+      await tester.drag(find.byKey(const Key('type-size-slider')), const Offset(60, 0));
       await tester.pump();
 
       final size = controller.settings.editorFontSize;
@@ -137,6 +134,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final controller = await pumpSettings(tester);
+    await openCategory(tester, SettingsCategory.notes);
     expect(controller.settings.newNotePicker, NewNotePicker.builtin);
 
     await tester.tap(find.byKey(const Key('new-note-picker-switch')));
@@ -146,22 +144,91 @@ void main() {
     expect(controller.settings.newNotePicker, NewNotePicker.system);
   });
 
-  testWidgets('Change vault delegates to the controller with picked path', (
-    tester,
-  ) async {
+  testWidgets('Change vault delegates to the controller with picked path', (tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final controller = await pumpSettings(
-      tester,
-      pickFolder: () async => '/new/vault',
-    );
+    final controller = await pumpSettings(tester, pickFolder: () async => '/new/vault');
+    await openCategory(tester, SettingsCategory.vault);
 
+    expect(find.text('/old/vault'), findsOneWidget);
     await tester.tap(find.text('Change vault…'));
     await tester.pump();
 
     expect(controller.openedVaults, ['/new/vault']);
+  });
+
+  testWidgets('category pages show only their own controls', (tester) async {
+    await pumpSettings(tester);
+
+    await openCategory(tester, SettingsCategory.vault);
+    expect(find.text('/old/vault'), findsOneWidget);
+    expect(find.byKey(const Key('type-size-slider')), findsNothing);
+    expect(find.byKey(const Key('new-note-picker-switch')), findsNothing);
+
+    await openCategory(tester, SettingsCategory.keyboardShortcuts);
+    expect(find.byKey(const Key('reset-all-shortcuts')), findsOneWidget);
+    expect(find.text('/old/vault'), findsNothing);
+    expect(find.byKey(const Key('type-size-slider')), findsNothing);
+  });
+
+  testWidgets('narrow settings use a horizontal category bar', (tester) async {
+    tester.view.physicalSize = const Size(600, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSettings(tester);
+
+    final content = find.byKey(const Key('settings-dialog-content'));
+    final contentSize = tester.getSize(content);
+    expect(contentSize.width, lessThanOrEqualTo(552));
+    expect(contentSize.height, lessThanOrEqualTo(340));
+    expect(contentSize.height, lessThan(380));
+
+    expect(find.byKey(const Key('settings-navigation-horizontal')), findsOneWidget);
+    expect(find.byKey(const Key('settings-navigation-vertical')), findsNothing);
+    expect(find.byKey(const Key('settings-category-appearance')), findsOneWidget);
+    expect(find.byKey(const Key('settings-category-notes')), findsOneWidget);
+    expect(find.byKey(const Key('settings-category-vault')), findsOneWidget);
+    expect(find.byKey(const Key('settings-category-keyboardShortcuts')), findsOneWidget);
+
+    await openCategory(tester, SettingsCategory.vault);
+    expect(find.text('/old/vault'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await openCategory(tester, SettingsCategory.keyboardShortcuts);
+    expect(find.byKey(const Key('reset-all-shortcuts')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('short settings viewport stays within the available height', (tester) async {
+    tester.view.physicalSize = const Size(600, 400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSettings(tester);
+
+    final contentSize = tester.getSize(find.byKey(const Key('settings-dialog-content')));
+    expect(contentSize.height, lessThanOrEqualTo(160));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('wide settings use a vertical sidebar and stay compact', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSettings(tester);
+
+    final contentSize = tester.getSize(find.byKey(const Key('settings-dialog-content')));
+    expect(contentSize.width, lessThanOrEqualTo(720));
+    expect(contentSize.height, lessThanOrEqualTo(340));
+    expect(find.byKey(const Key('settings-navigation-vertical')), findsOneWidget);
+    expect(find.byKey(const Key('settings-navigation-horizontal')), findsNothing);
   });
 }

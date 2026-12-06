@@ -231,38 +231,38 @@ Each task = one checkbox group = one commit. All tasks are on
 
 ### Task 4 — Settings category sidebar and section extraction
 
-- [ ] Convert the settings dialog shell to stateful UI with a local selected
+- [x] Convert the settings dialog shell to stateful UI with a local selected
       category; default to `Appearance`.
-- [ ] Add a persistent left sidebar with `Appearance`, `Notes`, `Vault`, and
+- [x] Add a persistent left sidebar with `Appearance`, `Notes`, `Vault`, and
       `Keyboard Shortcuts`. It remains visible at every width.
-- [ ] Extract the four category bodies into separate public widget files
+- [x] Extract the four category bodies into separate public widget files
       under `lib/ui/dialogs/widgets/`:
       `appearance_settings.dart`, `notes_settings.dart`,
       `vault_settings.dart`, and `keyboard_shortcuts_settings.dart`.
-- [ ] Add the settings navigation entry as its own public widget file under
+- [x] Add the settings navigation entry as its own public widget file under
       the same widgets directory, following the existing `Entry` visual
       language without coupling settings to sidebar-specific behavior.
-- [ ] Keep `showSettingsDialog(context, controller, {pickFolder})` and its
+- [x] Keep `showSettingsDialog(context, controller, {pickFolder})` and its
       behavior stable. The injectable `pickFolder` seam continues to be used
       by the Vault page.
-- [ ] Selecting a category shows only that category's page. Category
+- [x] Selecting a category shows only that category's page. Category
       selection is not persisted.
-- [ ] Update existing settings widget tests to navigate to the relevant
+- [x] Update existing settings widget tests to navigate to the relevant
       category before asserting that category's controls.
-- [ ] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
+- [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
       to the baseline.
 - **Acceptance criteria:**
-  - [ ] The dialog shows four sidebar categories in a stable order.
-  - [ ] `Appearance` is selected initially and shows theme, type size, zoom,
+  - [x] The dialog shows four sidebar categories in a stable order.
+  - [x] `Appearance` is selected initially and shows theme, type size, zoom,
         and window-control settings.
-  - [ ] `Notes`, `Vault`, and `Keyboard Shortcuts` each show only their own
+  - [x] `Notes`, `Vault`, and `Keyboard Shortcuts` each show only their own
         controls.
-  - [ ] The sidebar is present in both wide and narrow viewport tests.
-  - [ ] Existing setting changes still persist through the same controller
+  - [x] The sidebar is present in both wide and narrow viewport tests.
+  - [x] Existing setting changes still persist through the same controller
         setters.
-  - [ ] No `AppSettings` JSON field is added or migrated.
+  - [x] No `AppSettings` JSON field is added or migrated.
 - **Verification (TDD: no for pure layout; behavior-first widget tests):**
-  - [ ] `flutter-add-widget-test` — category navigation, content isolation,
+  - [x] `flutter-add-widget-test` — category navigation, content isolation,
         narrow-width sidebar, and existing persistence scenarios.
 - **Files likely touched:**
   - `lib/ui/dialogs/settings_dialog.dart`
