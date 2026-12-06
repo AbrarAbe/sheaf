@@ -280,29 +280,29 @@ Each task = one checkbox group = one commit. All tasks are on
 
 ### Task 5 — Preserve parent text beside an empty nested list item
 
-- [ ] Add a pure preview-input compatibility transform that detects empty
+- [x] Add a pure preview-input compatibility transform that detects empty
       Markdown list-marker lines and inserts an invisible U+200B character
       into the marker line before parsing.
-- [ ] Apply the transform only to the string passed to the preview generator;
+- [x] Apply the transform only to the string passed to the preview generator;
       never to the editor buffer, autosave payload, or file on disk.
-- [ ] Skip fenced code blocks and inline code when transforming.
-- [ ] Preserve normal nested-list rendering, task lists, ordered lists,
+- [x] Skip fenced code blocks and inline code when transforming.
+- [x] Preserve normal nested-list rendering, task lists, ordered lists,
       and the existing hanging-indent behavior.
-- [ ] Add a regression test for `- Parent text` followed by `  - ` that
+- [x] Add a regression test for `- Parent text` followed by `  - ` that
       asserts the parent text remains visible in Preview.
-- [ ] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
+- [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
       to the baseline.
 - **Acceptance criteria:**
-  - [ ] Preview renders the parent bullet text when followed by an empty
+  - [x] Preview renders the parent bullet text when followed by an empty
         indented sub-bullet.
-  - [ ] The empty child marker remains visually empty.
-  - [ ] The note file/buffer is unchanged by viewing Preview.
-  - [ ] Non-empty nested lists render exactly as before.
-  - [ ] List markers inside fenced code blocks are not transformed.
+  - [x] The empty child marker remains visually empty.
+  - [x] The note file/buffer is unchanged by viewing Preview.
+  - [x] Non-empty nested lists render exactly as before.
+  - [x] List markers inside fenced code blocks are not transformed.
 - **Verification (TDD: yes):**
-  - [ ] `dart-add-unit-test` — pure transform cases (empty nested marker,
+  - [x] `dart-add-unit-test` — pure transform cases (empty nested marker,
         non-empty marker, fenced code, inline code).
-  - [ ] `flutter-add-widget-test` — Preview shows the parent text for the
+  - [x] `flutter-add-widget-test` — Preview shows the parent text for the
         reproduced input.
 - **Files likely touched:**
   - `lib/ui/editor/markdown_preview.dart`

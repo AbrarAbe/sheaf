@@ -1,10 +1,11 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:markdown_widget/markdown_widget.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../../logic/markdown_preview_input.dart';
 import '../../theme/quire_colors.dart';
 import '../../theme/quire_theme.dart';
 
@@ -235,7 +236,7 @@ class MarkdownPreview extends StatelessWidget {
         // padding: const EdgeInsets.only(top: 2, right: 24, bottom: 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: _generator().buildWidgets(body, config: config),
+          children: _generator().buildWidgets(prepareMarkdownForPreview(body), config: config),
         ),
       ),
     );
