@@ -232,6 +232,26 @@ class VaultRepository {
   Future<void> deleteFolder(String relPath) =>
       _trashItem(Directory(p.join(root.path, _normalizeRel(relPath))).path);
 
+  /// Permanently deletes [relPath] and everything beneath it without creating
+  /// a trash entry. Pin records for notes inside the deleted directory are
+  /// removed as well so the metadata cannot outlive the files it references.
+  Future<void> deleteFolderForever(String relPath) async {
+    final rel = _normalizeRel(relPath);
+    final directory = Directory(p.join(root.path, rel));
+    if (directory.existsSync()) {
+      await directory.delete(recursive: true);
+    }
+
+    final pins = await pinnedPaths();
+    final remaining = {
+      for (final pin in pins)
+        if (pin != rel && !pin.startsWith('$rel/')) pin,
+    };
+    if (remaining.length != pins.length) {
+      await _savePins(remaining);
+    }
+  }
+
   /// Immediate children folders of [folder] ('' = root), sorted by name.
   Future<List<FolderNode>> folderTree() async {
     final nodes = <FolderNode>[];

@@ -293,6 +293,16 @@ class VaultController extends ChangeNotifier {
     await refresh();
   }
 
+  /// Permanently deletes [relPath] and its contents without creating a
+  /// recoverable trash entry.
+  Future<void> deleteFolderForever(String relPath) async {
+    await _requireVault().deleteFolderForever(relPath);
+    if (selectedFolder == relPath || selectedFolder?.startsWith('$relPath/') == true) {
+      selectedFolder = null;
+    }
+    await refresh();
+  }
+
   /// Trash entries, for the sidebar trash view.
   Future<List<TrashEntry>> trash() => _requireVault().listTrash();
 

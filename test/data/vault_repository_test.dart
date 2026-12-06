@@ -174,6 +174,32 @@ void main() {
       await vault.restore(entry.trashedName);
       expect(vault.fileOf('proj/Inside.md').existsSync(), isTrue);
     });
+
+    test('deleteFolderForever recursively deletes without a trash entry', () async {
+      await vault.createFolder('proj/sub');
+      await vault.createNote(title: 'A', folder: 'proj');
+      await vault.createNote(title: 'B', folder: 'proj/sub');
+
+      await vault.deleteFolderForever('proj');
+
+      expect(Directory('${tempDir.path}/proj').existsSync(), isFalse);
+      expect(await vault.listNotes(), isEmpty);
+      expect(await vault.listTrash(), isEmpty);
+    });
+
+    test('deleteFolderForever removes pins beneath the directory', () async {
+      await vault.createFolder('proj/sub');
+      final inside = await vault.createNote(title: 'Inside', folder: 'proj');
+      final nested = await vault.createNote(title: 'Nested', folder: 'proj/sub');
+      final keep = await vault.createNote(title: 'Keep');
+      await vault.setPinned(inside.path, true);
+      await vault.setPinned(nested.path, true);
+      await vault.setPinned(keep.path, true);
+
+      await vault.deleteFolderForever('proj');
+
+      expect(await vault.pinnedPaths(), {keep.path});
+    });
   });
 
   group('attachments', () {

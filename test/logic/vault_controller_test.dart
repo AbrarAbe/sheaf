@@ -259,6 +259,23 @@ void main() {
       expect(controller.notes, isEmpty);
       expect((await controller.trash()).single.isFolder, isTrue);
     });
+
+    test('deleteFolderForever clears scope and refreshes', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      await controller.createFolder('proj/sub');
+      await controller.createNote(title: 'N', folder: 'proj/sub');
+      controller.selectFolder('proj/sub');
+
+      await controller.deleteFolderForever('proj');
+
+      expect(controller.selectedFolder, isNull);
+      expect(controller.folders, isEmpty);
+      expect(controller.notes, isEmpty);
+      expect(await controller.trash(), isEmpty);
+    });
   });
 
   group('pinning (spec story 13)', () {

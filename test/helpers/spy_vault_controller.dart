@@ -34,6 +34,8 @@ class SpyVaultController extends VaultController {
   final emptied = <String>[];
   final deleted = <String>[];
   List<String>? deletedPermanently;
+  final trashedFolders = <String>[];
+  final deletedForeverFolders = <String>[];
   final themes = <ThemeSetting>[];
   final worlds = <String>[];
   String themeWorld = 'quire';
@@ -105,6 +107,32 @@ class SpyVaultController extends VaultController {
     fakeNotes = [
       for (final n in fakeNotes)
         if (n.path != relPath) n,
+    ];
+  }
+
+  @override
+  Future<void> deleteFolder(String relPath) async {
+    trashedFolders.add(relPath);
+    fakeFolders = [
+      for (final f in fakeFolders)
+        if (f.relPath != relPath && !f.relPath.startsWith('$relPath/')) f,
+    ];
+    fakeNotes = [
+      for (final n in fakeNotes)
+        if (!n.path.startsWith('$relPath/')) n,
+    ];
+  }
+
+  @override
+  Future<void> deleteFolderForever(String relPath) async {
+    deletedForeverFolders.add(relPath);
+    fakeFolders = [
+      for (final f in fakeFolders)
+        if (f.relPath != relPath && !f.relPath.startsWith('$relPath/')) f,
+    ];
+    fakeNotes = [
+      for (final n in fakeNotes)
+        if (!n.path.startsWith('$relPath/')) n,
     ];
   }
 

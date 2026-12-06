@@ -4,6 +4,7 @@ import '../../../data/vault_repository.dart' show FolderNode;
 import '../../../logic/vault_controller.dart';
 import '../../../models/note.dart';
 import '../../common/context_menus.dart';
+import '../../common/corner_toast.dart';
 import '../../common/widgets/loading_overlay.dart';
 import '../../dialogs/confirm_delete.dart';
 import 'hover_row.dart';
@@ -122,10 +123,16 @@ class _FolderRowState extends State<FolderRow> {
                     menuItem('Rename', value: 'rename', icon: Icons.drive_file_rename_outline),
                     menuDivider,
                     menuItem(
-                      'Delete',
-                      value: 'delete',
+                      'Trash',
+                      value: 'trash',
                       icon: Icons.delete_outline,
                       shortcut: deleteActivator,
+                    ),
+                    menuItem(
+                      'Delete',
+                      value: 'delete',
+                      icon: Icons.delete_forever_outlined,
+                      destructive: true,
                     ),
                   ]),
                   onItemSelected: (value) async {
@@ -140,7 +147,7 @@ class _FolderRowState extends State<FolderRow> {
                         await _promptAndCreate(context);
                       case 'rename':
                         await _promptAndRename(context);
-                      case 'delete':
+                      case 'trash':
                         final confirmed = await showConfirmDeleteDialog(
                           context,
                           title: 'Move folder to trash?',
@@ -150,6 +157,26 @@ class _FolderRowState extends State<FolderRow> {
                         );
                         if (!confirmed || !context.mounted) return;
                         await showLoadingOverlay(context, controller.deleteFolder(node.relPath));
+                      case 'delete':
+                        final deleteConfirmed = await showConfirmDeleteDialog(
+                          context,
+                          title: 'Delete folder permanently?',
+                          message:
+                              'Entire folder "${node.name}" and ALL its contents (subdirectories, notes, files)\nwill be permanently deleted. This action cannot be undone.',
+                          confirmLabel: 'Delete permanently',
+                          confirmIcon: Icons.delete_forever_outlined,
+                        );
+                        if (!deleteConfirmed || !context.mounted) return;
+                        await showLoadingOverlay(
+                          context,
+                          controller.deleteFolderForever(node.relPath),
+                        );
+                        if (!context.mounted) return;
+                        CornerToast.show(
+                          context,
+                          message: 'Deleted "${node.name}"',
+                          icon: Icons.delete_forever_outlined,
+                        );
                     }
                   },
                   child: HoverRow(

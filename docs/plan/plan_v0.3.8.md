@@ -102,43 +102,43 @@ Each task = one checkbox group = one commit. All tasks are on
 
 ### Task 1 — Separate directory Trash and permanent Delete
 
-- [ ] Add `VaultRepository.deleteFolderForever(String relPath)` that removes
+- [x] Add `VaultRepository.deleteFolderForever(String relPath)` that removes
       the directory recursively, creates no trash entry, and clears pins for
       paths beneath the deleted directory.
-- [ ] Add `VaultController.deleteFolderForever(String relPath)` that routes
+- [x] Add `VaultController.deleteFolderForever(String relPath)` that routes
       to the owning repository, clears a selected scope equal to or beneath
       the deleted path, refreshes the vault, and leaves the existing
       `deleteFolder` trash path intact.
-- [ ] Change the directory context menu to expose separate `Trash` and
+- [x] Change the directory context menu to expose separate `Trash` and
       `Delete` entries. `Trash` keeps the existing recoverable behavior;
       `Delete` is destructive and uses `delete_forever` semantics.
-- [ ] `Trash` keeps the existing folder-to-trash confirmation and is
+- [x] `Trash` keeps the existing folder-to-trash confirmation and is
       recoverable from the Trash view. `Delete` shows a separate confirmation
       that names the directory, states that all contents are permanently
       removed, and states that the action cannot be undone.
-- [ ] Both actions run behind the existing loading overlay. Permanent delete
+- [x] Both actions run behind the existing loading overlay. Permanent delete
       shows a completed-action toast but no Undo action; trash may show an
       Undo toast only if the current note-list restoration pattern can be
       reused without changing its public API (otherwise Trash remains
       recoverable through the Trash view).
-- [ ] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
+- [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
       to the 453-test baseline.
 - **Acceptance criteria:**
-  - [ ] The directory context menu contains distinct `Trash` and `Delete`
+  - [x] The directory context menu contains distinct `Trash` and `Delete`
         entries.
-  - [ ] `Trash` creates one recoverable folder trash entry and can be
+  - [x] `Trash` creates one recoverable folder trash entry and can be
         restored with its contents.
-  - [ ] `Delete` removes the directory recursively, creates no trash entry,
+  - [x] `Delete` removes the directory recursively, creates no trash entry,
         and cannot be restored.
-  - [ ] Cancelling either confirmation performs no filesystem mutation.
-  - [ ] Permanent deletion clears stale pins under the deleted directory.
-  - [ ] A selected folder equal to or beneath the deleted directory returns
+  - [x] Cancelling either confirmation performs no filesystem mutation.
+  - [x] Permanent deletion clears stale pins under the deleted directory.
+  - [x] A selected folder equal to or beneath the deleted directory returns
         to the all-notes scope.
 - **Verification (TDD: yes):**
-  - [ ] `dart-add-unit-test` — repository tests for permanent recursive
+  - [x] `dart-add-unit-test` — repository tests for permanent recursive
         deletion, no trash entry, and pin cleanup.
-  - [ ] `dart-add-unit-test` — controller test for scope reset and refresh.
-  - [ ] `flutter-add-widget-test` — directory menu labels and both
+  - [x] `dart-add-unit-test` — controller test for scope reset and refresh.
+  - [x] `flutter-add-widget-test` — directory menu labels and both
         confirmation paths.
 - **Files likely touched:**
   - `lib/data/vault_repository.dart`

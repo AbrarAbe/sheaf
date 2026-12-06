@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/data/vault_repository.dart';
@@ -79,6 +80,102 @@ void main() {
     final surfaceRect = tester.getRect(surface);
     expect(surfaceRect.width, lessThanOrEqualTo(400));
     expect(surfaceRect.center.dx, closeTo(600, 1));
+  });
+
+  group('destructive directory actions (v0.3.8)', () {
+    const node = FolderNode(name: 'proj', relPath: 'proj');
+
+    Future<SpyVaultController> pumpFolder(WidgetTester tester) async {
+      final controller = SpyVaultController('/tmp/sheaf_folder_test.json');
+      addTearDown(controller.dispose);
+      controller.fakeFolders = [node];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => FolderRow(controller: controller, node: node),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return controller;
+    }
+
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(find.text('proj'), buttons: kSecondaryButton, warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('offers separate Trash and Delete actions', (tester) async {
+      await pumpFolder(tester);
+      await openMenu(tester);
+
+      expect(find.text('Trash'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+      expect(find.byIcon(Icons.delete_forever_outlined), findsOneWidget);
+    });
+
+    testWidgets('Trash moves the directory to recoverable trash', (tester) async {
+      final controller = await pumpFolder(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text('Trash'));
+      await tester.pumpAndSettle();
+      expect(find.text('Move folder to trash?'), findsOneWidget);
+      expect(find.textContaining('will be moved to trash'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Move folder to trash'));
+      await tester.pumpAndSettle();
+
+      expect(controller.trashedFolders, ['proj']);
+      expect(controller.deletedForeverFolders, isEmpty);
+    });
+
+    testWidgets('Delete permanently warns and removes the directory irreversibly', (tester) async {
+      final controller = await pumpFolder(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete folder permanently?'), findsOneWidget);
+      expect(find.textContaining('This action cannot be undone'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Delete permanently'));
+      await tester.pumpAndSettle();
+
+      expect(controller.deletedForeverFolders, ['proj']);
+      expect(controller.trashedFolders, isEmpty);
+    });
+
+    testWidgets('cancelling Delete performs no mutation', (tester) async {
+      final controller = await pumpFolder(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(controller.deletedForeverFolders, isEmpty);
+      expect(controller.trashedFolders, isEmpty);
+    });
+
+    testWidgets('cancelling Trash performs no mutation', (tester) async {
+      final controller = await pumpFolder(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text('Trash'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(controller.deletedForeverFolders, isEmpty);
+      expect(controller.trashedFolders, isEmpty);
+    });
   });
 
   group('auto-expand on selection (v0.3.7)', () {
