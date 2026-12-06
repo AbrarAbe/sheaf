@@ -153,10 +153,17 @@ void main() {
   testWidgets('choosing Light calls setTheme', (tester) async {
     final controller = await pumpSettings(tester);
 
-    await tester.tap(find.text('Light'));
+    expect(find.byKey(const Key('theme-mode-selector')), findsOneWidget);
+    expect(find.byIcon(Icons.brightness_auto_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('theme-mode-light')));
     await tester.pump();
 
     expect(controller.themes.last, ThemeSetting.light);
+    final selected = tester.widget<Semantics>(find.byKey(const Key('theme-mode-semantics-light')));
+    expect(selected.properties.selected, isTrue);
   });
 
   testWidgets('world picker lists the launch set and persists selection', (tester) async {

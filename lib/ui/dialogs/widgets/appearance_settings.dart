@@ -7,6 +7,7 @@ import '../../../models/settings.dart';
 import '../../../theme/quire_theme.dart';
 import '../../../theme/worlds.dart';
 import 'matugen_setup_card.dart';
+import 'theme_mode_selector.dart';
 import 'theme_world_chip.dart';
 
 /// Appearance settings page: theme world, theme mode, editor type size,
@@ -51,26 +52,7 @@ class AppearanceSettings extends StatelessWidget {
               MatugenSetupCard(service: matugenTheme!, onRecheck: matugenTheme!.recheck),
             ],
             const SizedBox(height: QuireSpace.s),
-            RadioGroup<ThemeSetting>(
-              groupValue: controller.settings.theme,
-              onChanged: (value) {
-                if (value != null) controller.setTheme(value);
-              },
-              child: Column(
-                children: [
-                  for (final setting in ThemeSetting.values)
-                    RadioListTile<ThemeSetting>(
-                      dense: true,
-                      title: Text(switch (setting) {
-                        ThemeSetting.system => 'System',
-                        ThemeSetting.light => 'Light',
-                        ThemeSetting.dark => 'Dark',
-                      }),
-                      value: setting,
-                    ),
-                ],
-              ),
-            ),
+            ThemeModeSelector(value: controller.settings.theme, onChanged: controller.setTheme),
             const SizedBox(height: QuireSpace.s),
             ListenableBuilder(
               listenable: controller,

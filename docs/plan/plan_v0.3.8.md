@@ -399,6 +399,36 @@ Each task = one checkbox group = one commit. All tasks are on
 - **Dependencies:** None.
 - **Estimated scope:** M.
 
+### Task 7 — Icon segmented theme-mode selector
+
+- [x] Replace the Appearance System/Light/Dark radio list with a compact
+      three-segment selector using system, sun, and moon icons.
+- [x] Give the selected segment a raised surface, accent icon, and stronger
+      label; keep unselected segments quiet and visually balanced.
+- [x] Preserve radio semantics, keyboard/accessibility behavior, the persisted
+      `ThemeSetting`, and `Ctrl+Shift+L` cycling.
+- [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
+      to the baseline.
+- **Acceptance criteria:**
+  - [x] System, Light, and Dark are presented as one segmented control with
+        distinct icons.
+  - [x] The selected mode is visually distinct and updates immediately.
+  - [x] Selecting a mode persists through the existing controller setter.
+  - [x] The underlying `ThemeSetting` schema and shortcut behavior are
+        unchanged.
+- **Verification (TDD: no for pure layout; behavior-first widget tests):**
+  - [x] `flutter-add-widget-test` — icons, selected segment, and persistence.
+- **Files likely touched:**
+  - `lib/ui/dialogs/widgets/theme_mode_selector.dart` (new)
+  - `lib/ui/dialogs/widgets/appearance_settings.dart`
+  - `test/ui/dialogs/settings_dialog_test.dart`
+- **Impact / risk:** `AppearanceSettings` is CRITICAL because it participates
+  in the central theme/settings build path. The revision is UI-only and leaves
+  `ThemeSetting`, `toThemeMode`, controller setters, and persisted JSON
+  unchanged.
+- **Dependencies:** Task 6.
+- **Estimated scope:** S.
+
 ## Graph and branch gates
 
 - Before editing each task's symbols, run upstream impact with the writable

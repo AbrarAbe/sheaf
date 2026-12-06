@@ -159,6 +159,7 @@ class SpyVaultController extends VaultController {
   Future<void> setTheme(ThemeSetting value) async {
     themes.add(value);
     theme = value;
+    notifyListeners();
   }
 
   @override
