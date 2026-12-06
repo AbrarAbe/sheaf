@@ -157,8 +157,9 @@ class SpyVaultController extends VaultController {
 
   @override
   Future<void> setTheme(ThemeSetting value) async {
-    themes.add(value);
-    theme = value;
+    final resolved = themeWorld == 'matugen' ? ThemeSetting.system : value;
+    themes.add(resolved);
+    theme = resolved;
     notifyListeners();
   }
 
@@ -166,6 +167,7 @@ class SpyVaultController extends VaultController {
   Future<void> setThemeWorld(String id) async {
     worlds.add(id);
     themeWorld = id;
+    if (id == 'matugen') theme = ThemeSetting.system;
     notifyListeners();
   }
 

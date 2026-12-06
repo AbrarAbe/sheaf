@@ -151,6 +151,31 @@ void main() {
     expect(reloaded.settings.theme, ThemeSetting.dark);
   });
 
+  test('Matugen forces system mode and rejects manual light or dark', () async {
+    final controller = makeController();
+    addTearDown(controller.dispose);
+    await controller.initialize();
+
+    await controller.setThemeWorld('matugen');
+    expect(controller.settings.theme, ThemeSetting.system);
+
+    await controller.setTheme(ThemeSetting.dark);
+    expect(controller.settings.theme, ThemeSetting.system);
+
+    await controller.cycleTheme();
+    expect(controller.settings.theme, ThemeSetting.system);
+  });
+
+  test('built-in worlds keep normal light and dark selection', () async {
+    final controller = makeController();
+    addTearDown(controller.dispose);
+    await controller.initialize();
+
+    await controller.setThemeWorld('graphite');
+    await controller.setTheme(ThemeSetting.dark);
+    expect(controller.settings.theme, ThemeSetting.dark);
+  });
+
   test('new note picker setting persists through the controller', () async {
     final controller = makeController();
     addTearDown(controller.dispose);

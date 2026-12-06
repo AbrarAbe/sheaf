@@ -403,6 +403,9 @@ Fonts as offline assets; local font loading (removed).
     beside the Matugen choice. Each theme choice is presented as a compact
     card with a three-swatch preview of its accent, surface, and text colors;
     Matugen shows neutral placeholder swatches until a valid palette exists.
+    Theme-card footers size to their content: built-in worlds use a one-line
+    label while Matugen adds a status line. The palette image absorbs that
+    difference, so every card retains the same overall height.
     When setup is incomplete, an in-app card explains the steps and offers
     **Copy setup commands** and **Recheck**. Sheaf does not invoke Matugen or
     choose wallpaper/source colors.
@@ -412,6 +415,12 @@ Fonts as offline assets; local font loading (removed).
     stronger label; unselected segments remain quiet. The control preserves
     radio semantics, the persisted three-way `ThemeSetting`, and
     `Ctrl+Shift+L` cycling.
+76. **Matugen follows the system appearance only** — selecting the Matugen
+    world persists System mode and disables the Light and Dark segments.
+    Manual mode changes and the theme-cycle shortcut cannot override it while
+    Matugen is selected; built-in worlds retain all three modes. The Settings
+    dialog uses a larger responsive surface of up to approximately `860×520`
+    in wide mode and `680×460` in narrow mode, clamped to the viewport.
 
 ## Assumptions
 

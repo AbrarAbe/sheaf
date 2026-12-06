@@ -355,7 +355,9 @@ Each task = one checkbox group = one commit. All tasks are on
       three-swatch accent/surface/text preview. Built-in worlds preview their
       effective light/dark colors; Matugen previews the generated palette when
       available and neutral placeholder swatches otherwise. Show runtime
-      status with a semantic colored dot beside the Matugen card.
+      status uses a semantic colored dot beside the Matugen card. Theme-card
+      footers size to their content while the palette image absorbs the
+      difference, so runtime status never changes the card's overall height.
 - [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
       to the baseline.
 - **Acceptance criteria:**
@@ -372,6 +374,7 @@ Each task = one checkbox group = one commit. All tasks are on
         in-app setup commands plus an immediate recheck action.
   - [x] Theme choices show three-color palette previews and a selected-card
         treatment; Matugen status uses a semantic indicator.
+  - [x] All theme cards have identical heights regardless of runtime status.
 - **Verification (TDD: yes):**
   - [x] `dart-add-unit-test` — JSON parsing, color formats, missing roles,
         malformed JSON, and service fallback/reload behavior.
@@ -428,6 +431,47 @@ Each task = one checkbox group = one commit. All tasks are on
   unchanged.
 - **Dependencies:** Task 6.
 - **Estimated scope:** S.
+
+### Task 8 — Larger Settings dialog and Matugen System-only mode
+
+- [x] Increase the responsive Settings content surface to approximately
+      `860×520` in wide mode and `680×460` in narrow mode, while clamping to
+      short and narrow viewports.
+- [x] When Matugen is selected, persist System mode and disable the Light and
+      Dark segments in the segmented mode selector.
+- [x] Enforce the same rule centrally in `VaultController`: manual light/dark
+      changes and `Ctrl+Shift+L` cycling remain on System while Matugen is
+      selected; built-in worlds keep normal three-mode behavior.
+- [x] Resolve Matugen defensively with `ThemeMode.system` in `SheafApp`, so
+      older saved settings cannot force a mismatched appearance.
+- [x] `analyze_files`/`flutter analyze` clean; `flutter test` green relative
+      to the baseline.
+- **Acceptance criteria:**
+  - [x] Wide and narrow Settings surfaces are visibly larger and remain within
+        their viewport.
+  - [x] Matugen selection persists System mode.
+  - [x] Light and Dark cannot be selected while Matugen is active.
+  - [x] Theme-cycle shortcut cannot leave Matugen in Light or Dark.
+  - [x] Built-in worlds retain System/Light/Dark selection.
+- **Verification (TDD: yes):**
+  - [x] `dart-add-unit-test` — controller enforcement and built-in behavior.
+  - [x] `flutter-add-widget-test` — dialog size, disabled mode segments, and
+        app-level System resolution.
+- **Files likely touched:**
+  - `lib/ui/dialogs/settings_dialog.dart`
+  - `lib/ui/dialogs/widgets/appearance_settings.dart`
+  - `lib/ui/dialogs/widgets/theme_mode_selector.dart`
+  - `lib/logic/vault_controller.dart`
+  - `lib/app.dart`
+  - `test/logic/vault_controller_test.dart`
+  - `test/ui/dialogs/settings_dialog_test.dart`
+  - `test/ui/app_test.dart`
+- **Impact / risk:** `VaultController` is HIGH (24 direct dependents), so the
+  controller change requires explicit approval. The enforcement is narrowly
+  scoped to the `matugen` world id and leaves built-in behavior and the
+  persisted schema unchanged.
+- **Dependencies:** Tasks 6 and 7.
+- **Estimated scope:** M.
 
 ## Graph and branch gates
 

@@ -166,6 +166,24 @@ void main() {
     expect(selected.properties.selected, isTrue);
   });
 
+  testWidgets('Matugen disables light and dark theme modes', (tester) async {
+    final controller = await pumpSettings(tester);
+
+    await tester.tap(find.byKey(const Key('world-matugen')));
+    await tester.pumpAndSettle();
+
+    expect(controller.settings.themeWorld, 'matugen');
+    expect(controller.settings.theme, ThemeSetting.system);
+    final light = tester.widget<Semantics>(find.byKey(const Key('theme-mode-semantics-light')));
+    final dark = tester.widget<Semantics>(find.byKey(const Key('theme-mode-semantics-dark')));
+    expect(light.properties.enabled, isFalse);
+    expect(dark.properties.enabled, isFalse);
+
+    await tester.tap(find.byKey(const Key('theme-mode-light')), warnIfMissed: false);
+    await tester.pump();
+    expect(controller.settings.theme, ThemeSetting.system);
+  });
+
   testWidgets('world picker lists the launch set and persists selection', (tester) async {
     final controller = await pumpSettings(tester);
 
@@ -190,8 +208,14 @@ void main() {
     expect(graphiteSurface.color, const Color(0xFFF4F5F6));
     for (var index = 0; index < 3; index++) {
       final swatch = find.byKey(Key('world-preview-graphite-$index'));
-      expect(tester.getSize(swatch).height, 56);
+      expect(tester.getSize(swatch).height, greaterThan(56));
     }
+
+    final cardHeights = [
+      for (final world in ['quire', 'graphite', 'sepia', 'matugen'])
+        tester.getSize(find.byKey(Key('world-$world'))).height,
+    ];
+    expect(cardHeights.toSet(), hasLength(1));
 
     await tester.tap(find.text('Graphite'));
     await tester.pump();
@@ -310,8 +334,8 @@ void main() {
     final content = find.byKey(const Key('settings-dialog-content'));
     final contentSize = tester.getSize(content);
     expect(contentSize.width, lessThanOrEqualTo(552));
-    expect(contentSize.height, lessThanOrEqualTo(340));
-    expect(contentSize.height, lessThan(380));
+    expect(contentSize.height, lessThanOrEqualTo(460));
+    expect(contentSize.height, greaterThan(340));
 
     expect(find.byKey(const Key('settings-navigation-horizontal')), findsOneWidget);
     expect(find.byKey(const Key('settings-navigation-vertical')), findsNothing);
@@ -351,8 +375,10 @@ void main() {
     await pumpSettings(tester);
 
     final contentSize = tester.getSize(find.byKey(const Key('settings-dialog-content')));
-    expect(contentSize.width, lessThanOrEqualTo(720));
-    expect(contentSize.height, lessThanOrEqualTo(340));
+    expect(contentSize.width, lessThanOrEqualTo(860));
+    expect(contentSize.height, lessThanOrEqualTo(520));
+    expect(contentSize.width, greaterThan(720));
+    expect(contentSize.height, greaterThan(340));
     expect(find.byKey(const Key('settings-navigation-vertical')), findsOneWidget);
     expect(find.byKey(const Key('settings-navigation-horizontal')), findsNothing);
 

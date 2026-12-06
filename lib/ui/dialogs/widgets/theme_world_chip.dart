@@ -21,7 +21,7 @@ class ThemeWorldChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onSelected;
 
-  /// Accent, surface, and text colors shown in the preview strip.
+  /// Accent, surface, and text colors shown in the preview image.
   final List<Color> previewColors;
   final ThemeWorldStatus? status;
 
@@ -54,91 +54,95 @@ class ThemeWorldChip extends StatelessWidget {
           mouseCursor: SystemMouseCursors.click,
           onTap: onSelected,
           borderRadius: BorderRadius.circular(QuireRadius.m),
-          child: Container(
+          child: SizedBox(
             width: 144,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(QuireRadius.m),
-              border: Border.all(
-                color: selected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
-                width: selected ? 1.5 : 1,
+            height: 113,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(QuireRadius.m),
+                border: Border.all(
+                  color: selected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
+                  width: selected ? 1.5 : 1,
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(QuireRadius.m - 1),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(QuireRadius.m - 1),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var index = 0; index < previewColors.length; index++) ...[
+                            Expanded(
+                              child: ColoredBox(
+                                key: Key('world-preview-${world.id}-$index'),
+                                color: previewColors[index],
+                              ),
+                            ),
+                            if (index < previewColors.length - 1)
+                              ColoredBox(
+                                color: theme.colorScheme.outlineVariant,
+                                child: const SizedBox(width: 1),
+                              ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                  child: SizedBox(
-                    height: 56,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                  Divider(height: 1, color: theme.colorScheme.outlineVariant),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (var index = 0; index < previewColors.length; index++) ...[
-                          Expanded(
-                            child: ColoredBox(
-                              key: Key('world-preview-${world.id}-$index'),
-                              color: previewColors[index],
-                            ),
+                        Text(
+                          world.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                            color: theme.colorScheme.onSurface,
                           ),
-                          if (index < previewColors.length - 1)
-                            ColoredBox(
-                              color: theme.colorScheme.outlineVariant,
-                              child: const SizedBox(width: 1),
-                            ),
+                        ),
+                        if (statusLabel != null) ...[
+                          const SizedBox(height: 2),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                key: Key('world-status-${world.id}'),
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: statusColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  statusLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: statusColor,
+                                    fontSize: 10.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ],
                     ),
                   ),
-                ),
-                Divider(height: 1, color: theme.colorScheme.outlineVariant),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        world.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                      if (statusLabel != null) ...[
-                        const SizedBox(height: 2),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              key: Key('world-status-${world.id}'),
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
-                            ),
-                            const SizedBox(width: 5),
-                            Flexible(
-                              child: Text(
-                                statusLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: statusColor,
-                                  fontSize: 10.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -5,10 +5,18 @@ import '../../../theme/quire_theme.dart';
 
 /// A compact segmented selector for the System / Light / Dark theme mode.
 class ThemeModeSelector extends StatelessWidget {
-  const ThemeModeSelector({super.key, required this.value, required this.onChanged});
+  const ThemeModeSelector({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.systemOnly = false,
+  });
 
   final ThemeSetting value;
   final ValueChanged<ThemeSetting> onChanged;
+
+  /// When true, only System is available (used by the Matugen world).
+  final bool systemOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +40,7 @@ class ThemeModeSelector extends StatelessWidget {
                 child: _ThemeModeSegment(
                   setting: setting,
                   selected: setting == value,
+                  enabled: !systemOnly || setting == ThemeSetting.system,
                   onTap: () => onChanged(setting),
                 ),
               ),
@@ -43,10 +52,16 @@ class ThemeModeSelector extends StatelessWidget {
 }
 
 class _ThemeModeSegment extends StatelessWidget {
-  const _ThemeModeSegment({required this.setting, required this.selected, required this.onTap});
+  const _ThemeModeSegment({
+    required this.setting,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
 
   final ThemeSetting setting;
   final bool selected;
+  final bool enabled;
   final VoidCallback onTap;
 
   IconData get _icon => switch (setting) {
@@ -64,12 +79,17 @@ class _ThemeModeSegment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final foreground = selected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
+    final foreground = !enabled
+        ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.38)
+        : selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
 
     return Semantics(
       key: Key('theme-mode-semantics-${setting.name}'),
       button: true,
       selected: selected,
+      enabled: enabled,
       label: '$_label theme mode',
       child: Material(
         color: selected ? theme.colorScheme.surfaceContainerLowest : Colors.transparent,
@@ -77,7 +97,7 @@ class _ThemeModeSegment extends StatelessWidget {
         child: InkWell(
           key: Key('theme-mode-${setting.name}'),
           mouseCursor: SystemMouseCursors.click,
-          onTap: onTap,
+          onTap: enabled ? onTap : null,
           borderRadius: BorderRadius.circular(QuireRadius.s),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),

@@ -57,11 +57,13 @@ class _SettingsDialogState extends State<_SettingsDialog> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final useVerticalNavigation = media.size.width >= 680;
     final availableWidth = media.size.width - media.padding.horizontal - 48;
     final availableHeight = media.size.height - media.padding.vertical - 240;
-    final dialogWidth = availableWidth.clamp(280.0, 720.0).toDouble();
-    final dialogHeight = availableHeight.clamp(140.0, 340.0).toDouble();
-    final useVerticalNavigation = media.size.width >= 680;
+    final maxWidth = useVerticalNavigation ? 860.0 : 680.0;
+    final maxHeight = useVerticalNavigation ? 520.0 : 460.0;
+    final dialogWidth = availableWidth.clamp(280.0, maxWidth).toDouble();
+    final dialogHeight = availableHeight.clamp(140.0, maxHeight).toDouble();
 
     final categories = [
       for (final category in SettingsCategory.values)

@@ -85,6 +85,7 @@ void main() {
       await controller.initialize();
       await controller.setThemeWorld('matugen');
       await controller.setTheme(ThemeSetting.light);
+      expect(controller.settings.theme, ThemeSetting.system);
     });
 
     final service = MatugenThemeService(filePath: '${tempDir.path}/matugen.json');

@@ -31,6 +31,12 @@ class AppearanceSettings extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ThemeModeSelector(
+              value: controller.settings.theme,
+              systemOnly: controller.settings.themeWorld == 'matugen',
+              onChanged: controller.setTheme,
+            ),
+            const SizedBox(height: QuireSpace.s),
             Wrap(
               spacing: QuireSpace.s,
               runSpacing: QuireSpace.xs,
@@ -51,8 +57,6 @@ class AppearanceSettings extends StatelessWidget {
               const SizedBox(height: QuireSpace.m),
               MatugenSetupCard(service: matugenTheme!, onRecheck: matugenTheme!.recheck),
             ],
-            const SizedBox(height: QuireSpace.s),
-            ThemeModeSelector(value: controller.settings.theme, onChanged: controller.setTheme),
             const SizedBox(height: QuireSpace.s),
             ListenableBuilder(
               listenable: controller,

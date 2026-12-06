@@ -39,7 +39,9 @@ class SheafApp extends StatelessWidget {
           darkTheme: usesMatugen ? buildMatugenDark(matugenPalette) : world.dark(),
           // Theme switches never animate (theming.md).
           themeAnimationDuration: Duration.zero,
-          themeMode: toThemeMode(controller.settings.theme),
+          themeMode: world.id == 'matugen'
+              ? ThemeMode.system
+              : toThemeMode(controller.settings.theme),
           builder: (context, child) {
             // App-wide view zoom (spec story 11): scale every text surface
             // through one inherited scaler. Fixed-dp icons/layout stay constant.
