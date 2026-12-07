@@ -409,12 +409,11 @@ Fonts as offline assets; local font loading (removed).
     When setup is incomplete, an in-app card explains the steps and offers
     **Copy setup commands** and **Recheck**. Sheaf does not invoke Matugen or
     choose wallpaper/source colors.
-75. **Theme mode is a visual segmented choice** — Appearance presents System,
-    Light, and Dark as one compact segmented selector with a system, sun, and
-    moon icon. The selected segment has a raised surface, accent icon, and
-    stronger label; unselected segments remain quiet. The control preserves
-    radio semantics, the persisted three-way `ThemeSetting`, and
-    `Ctrl+Shift+L` cycling.
+75. **Theme mode is a visual animated choice** — Appearance presents
+    System, Light, and Dark through `animated_toggle_switch` as a rolling
+    selector with system, sun, and moon icons. The selected mode uses the
+    accent indicator and animates between choices. The control preserves the
+    persisted three-way `ThemeSetting` and `Ctrl+Shift+L` cycling.
 76. **Matugen follows the system appearance only** — selecting the Matugen
     world persists System mode and disables the Light and Dark segments.
     Manual mode changes and the theme-cycle shortcut cannot override it while

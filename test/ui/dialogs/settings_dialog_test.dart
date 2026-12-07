@@ -62,9 +62,9 @@ void main() {
     for (final category in SettingsCategory.values) {
       expect(find.text(category.label), findsOneWidget);
     }
-    expect(find.text('System'), findsOneWidget);
-    expect(find.text('Light'), findsOneWidget);
-    expect(find.text('Dark'), findsOneWidget);
+    expect(find.byKey(const Key('theme-mode-icon-system')), findsWidgets);
+    expect(find.byKey(const Key('theme-mode-icon-light')), findsWidgets);
+    expect(find.byKey(const Key('theme-mode-icon-dark')), findsWidgets);
     expect(find.text('/old/vault'), findsNothing);
   });
 
@@ -154,16 +154,15 @@ void main() {
     final controller = await pumpSettings(tester);
 
     expect(find.byKey(const Key('theme-mode-selector')), findsOneWidget);
-    expect(find.byIcon(Icons.brightness_auto_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
+    expect(find.byKey(const Key('theme-mode-switch')), findsOneWidget);
+    expect(find.byKey(const Key('theme-mode-icon-system')), findsWidgets);
+    expect(find.byKey(const Key('theme-mode-icon-light')), findsWidgets);
+    expect(find.byKey(const Key('theme-mode-icon-dark')), findsWidgets);
 
-    await tester.tap(find.byKey(const Key('theme-mode-light')));
-    await tester.pump();
+    await tester.tap(find.byKey(const Key('theme-mode-icon-light')).first);
+    await tester.pumpAndSettle();
 
     expect(controller.themes.last, ThemeSetting.light);
-    final selected = tester.widget<Semantics>(find.byKey(const Key('theme-mode-semantics-light')));
-    expect(selected.properties.selected, isTrue);
   });
 
   testWidgets('Matugen disables light and dark theme modes', (tester) async {
@@ -174,13 +173,9 @@ void main() {
 
     expect(controller.settings.themeWorld, 'matugen');
     expect(controller.settings.theme, ThemeSetting.system);
-    final light = tester.widget<Semantics>(find.byKey(const Key('theme-mode-semantics-light')));
-    final dark = tester.widget<Semantics>(find.byKey(const Key('theme-mode-semantics-dark')));
-    expect(light.properties.enabled, isFalse);
-    expect(dark.properties.enabled, isFalse);
-
-    await tester.tap(find.byKey(const Key('theme-mode-light')), warnIfMissed: false);
-    await tester.pump();
+    expect(find.byKey(const Key('theme-mode-icon-system')), findsWidgets);
+    expect(find.byKey(const Key('theme-mode-icon-light')), findsNothing);
+    expect(find.byKey(const Key('theme-mode-icon-dark')), findsNothing);
     expect(controller.settings.theme, ThemeSetting.system);
   });
 
