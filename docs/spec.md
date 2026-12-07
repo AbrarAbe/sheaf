@@ -5,8 +5,8 @@ Milestone history: v0.1 ("the desk") shipped as `v0.1.0`; v0.2
 ("paper cuts") shipped; v0.3.2 ("no surprises") shipped; v0.3.3
 ("type-first") shipped; v0.3.4 ("sticky state") shipped; v0.3.5
 ("steady") shipped; v0.3.6 ("deliberate") shipped; v0.3.7 ("tactile")
-shipped. This revision records the planned v0.3.8 ("explicit") behaviors
-and keeps the deferred items still open.
+shipped; v0.3.8 ("explicit") shipped. This revision records the v0.3.8
+behaviors and keeps the deferred items still open.
 
 ## Objective
 
@@ -366,7 +366,7 @@ Fonts as offline assets; local font loading (removed).
     wherever the caret happened to be. A right-click inside an active selection
     is left alone, preserving cut/copy of that selection.
 
-## User stories — v0.3.8 "explicit" (planned)
+## User stories — v0.3.8 "explicit" (shipped)
 
 69. **Directory trash and permanent delete are separate actions** — a
     directory row exposes both `Trash` and `Delete`, matching the note-list

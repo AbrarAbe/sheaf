@@ -71,7 +71,8 @@ shipped as a self-contained tarball or a portable AppImage.
 
 - **Three editor modes** — Normal renders formatting live with markers hidden
   until touched; Markdown shows raw monospace source; Preview renders the GFM
-  subset read-only. Autosave (~1 s) behaves identically everywhere.
+  subset read-only. Autosave (~1 s) behaves identically everywhere. Empty
+  nested list items no longer hide their parent bullet in Preview.
 - **Type-first editing** — opening a note (list or `Ctrl+K`) drops the caret
   straight into the body; the title saves on blur (click away, `Tab`, or
   switching notes) without pressing Enter; caret and scroll are remembered per
@@ -103,7 +104,14 @@ shipped as a self-contained tarball or a portable AppImage.
   rendered preview and `Enter`/`Shift+Enter` step through matches; System mode
   follows your desktop.
 - **Theme worlds & type controls** — Quire, Graphite, and Sepia color sets ×
-  System/Light/Dark; app-wide zoom (`Ctrl+=/-/0`); editor type size 12–24 px.
+  System/Light/Dark, plus an optional runtime [Matugen](docs/integrations/matugen.md)
+  theme generated from your wallpaper. The Appearance picker shows a
+  three-color preview for every world and uses an animated System/Light/Dark
+  switch. Matugen follows the system appearance only. App-wide zoom
+  (`Ctrl+=/-/0`) and editor type size 12–24 px remain available.
+- **Category-based Settings** — a responsive Settings window groups Appearance,
+  Notes, Vault, and Keyboard Shortcuts into separate pages, with a vertical
+  sidebar on wide screens and a horizontal category bar on narrow screens.
 - **Custom shortcuts** — remap non-formatting shortcuts in Settings (Keyboard
   Shortcuts); `Ctrl+B/I/U` stay reserved for formatting.
 - **Focus & fullscreen** — `F10` collapses to an editor-only surface; `F11`
@@ -112,12 +120,13 @@ shipped as a self-contained tarball or a portable AppImage.
 
 ### Organization
 
-- **Trash** — deletions ask first (note, folder, and delete-forever each show a
-  confirmation dialog; folder delete warns the whole tree moves), then land in
-  `.trash/`; restore returns notes to their original folder with a toast, or
-  delete forever; each entry shows when it was trashed.
-- **Note info** — the note context menu has an Info entry showing file name,
-  full path, created/modified dates, and word/character counts.
+- **Trash & permanent delete** — note and directory actions are explicit:
+  `Trash` moves recoverable content into `.trash/`, while `Delete` permanently
+  removes it after an irreversible warning. Directory trash includes the whole
+  tree; trash entries can be restored or deleted forever.
+- **Note actions** — the note context menu can duplicate a note beside the
+  original, copy its absolute file path, and show metadata including the full
+  path, modified date, file size, and word/character counts.
 
 ### Screenshots
 
@@ -259,7 +268,7 @@ To package that bundle as a portable AppImage:
 
 ```
 ./scripts/build_appimage.sh                      # produces Sheaf.AppImage
-./scripts/build_appimage.sh sheaf-v0.3.7-linux-x64.AppImage   # custom name
+./scripts/build_appimage.sh sheaf-v0.3.8-linux-x64.AppImage   # custom name
 ```
 
 The script bundles GTK into the AppImage and emits a `.zsync` file for delta
@@ -281,6 +290,8 @@ the `.zsync`.
 - [`docs/plan/plan_v0.3.5.md`](docs/plan/plan_v0.3.5.md) — v0.3.5 implementation plan (steady)
 - [`docs/plan/plan_v0.3.6.md`](docs/plan/plan_v0.3.6.md) — v0.3.6 implementation plan (deliberate)
 - [`docs/plan/plan_v0.3.7.md`](docs/plan/plan_v0.3.7.md) — v0.3.7 implementation plan (tactile)
+- [`docs/plan/plan_v0.3.8.md`](docs/plan/plan_v0.3.8.md) — v0.3.8 implementation plan (explicit)
+- [`docs/integrations/matugen.md`](docs/integrations/matugen.md) — runtime Matugen theme setup
 
 ## Contributing
 

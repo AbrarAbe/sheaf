@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.8] - 2026-12-07
+
+### Added
+
+- Add v0.3.8 implementation plan
+- Add category navigation sidebar
+- Add spacing between nav categories
+- Add runtime Matugen world
+- Add icon theme mode selector
+
+### Changed
+
+- Separate folder trash and delete
+- Duplicate notes from context menu
+- Copy absolute note path
+- Enlarge dialog and constrain Matugen mode
+- Use animated theme mode switch
+
+### Fixed
+
+- Restore intentional 12/6 drag-divider split
+- Preserve parent text in empty nested lists
+
 ## [0.3.7] - 2026-11-03
 
 ### Added
@@ -21,6 +44,7 @@ All notable changes to this project will be documented in this file.
 - Tick tasks 2/6/7 and add task 8 (btime fix)
 - Drop filename/created rows, add size
 - Refine pane spacing and divider styling
+- V0.3.7
 
 ### Fixed
 
@@ -364,6 +388,7 @@ All notable changes to this project will be documented in this file.
 - Explicit parent for folder creation
 - Adopt io.github.AbrarAbe.Taker application id
 
+[0.3.8]: https://github.com/AbrarAbe/sheaf/compare/v0.3.7..v0.3.8
 [0.3.7]: https://github.com/AbrarAbe/sheaf/compare/v0.3.6..v0.3.7
 [0.3.6]: https://github.com/AbrarAbe/sheaf/compare/v0.3.5..v0.3.6
 [0.3.5]: https://github.com/AbrarAbe/sheaf/compare/v0.3.4..v0.3.5
