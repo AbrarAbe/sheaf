@@ -468,6 +468,98 @@ void main() {
       expect(find.byKey(const Key('win-maximize')), findsNothing);
       expect(find.byKey(const Key('win-close')), findsNothing);
     });
+    testWidgets('externally deleted open note clears the editor without recreating (Task 3)', (
+      tester,
+    ) async {
+      final controller = (await tester.runAsync(
+        () => TestVault.seeded(
+          tempDir,
+          seed: (vault) async {
+            await vault.createNote(title: 'Doomed', body: 'original body');
+          },
+        ),
+      ))!;
+      addTearDown(controller.dispose);
+
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(MaterialApp(home: Shell(controller: controller)));
+      await tester.pump();
+
+      // Open the note so it is selected and shown in the editor.
+      await tester.tap(find.text('Doomed'));
+      await tester.pump();
+      expect(find.widgetWithText(TextField, 'Doomed'), findsOneWidget);
+
+      // Dirty the body so a pending autosave would otherwise recreate the file.
+      await tester.enterText(find.byKey(const Key('editor-body')), 'edited body');
+      await tester.pump();
+
+      // Delete the file externally, then rescan the vault.
+      await tester.runAsync(() async {
+        File('${tempDir.path}/vault/Doomed.md').deleteSync();
+        await controller.refresh();
+      });
+      await tester.pump();
+      await tester.pump();
+
+      // The stale selection is cleared and the editor is closed.
+      expect(controller.selectedNote, isNull);
+      expect(find.widgetWithText(TextField, 'Doomed'), findsNothing);
+      expect(find.byKey(const Key('editor-body')), findsNothing);
+
+      // The deleted file was NOT recreated by autosave/close.
+      expect(File('${tempDir.path}/vault/Doomed.md').existsSync(), isFalse);
+    });
+
+    testWidgets('deleting the containing directory clears the editor (Task 3)', (tester) async {
+      final controller = (await tester.runAsync(
+        () => TestVault.seeded(
+          tempDir,
+          seed: (vault) async {
+            await vault.createFolder('proj');
+            await vault.createNote(title: 'Deep', body: 'deep body', folder: 'proj');
+          },
+        ),
+      ))!;
+      addTearDown(controller.dispose);
+
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(MaterialApp(home: Shell(controller: controller)));
+      await tester.pump();
+
+      // Open the note inside the directory.
+      await tester.tap(find.text('Deep'));
+      await tester.pump();
+      expect(find.widgetWithText(TextField, 'Deep'), findsOneWidget);
+
+      // Dirty the body so a pending autosave would otherwise recreate the file.
+      await tester.enterText(find.byKey(const Key('editor-body')), 'edited body');
+      await tester.pump();
+
+      // Delete the containing directory recursively, then rescan.
+      await tester.runAsync(() async {
+        Directory('${tempDir.path}/vault/proj').deleteSync(recursive: true);
+        await controller.refresh();
+      });
+      await tester.pump();
+      await tester.pump();
+
+      // The stale selection is cleared and the editor is closed.
+      expect(controller.selectedNote, isNull);
+      expect(find.widgetWithText(TextField, 'Deep'), findsNothing);
+      expect(find.byKey(const Key('editor-body')), findsNothing);
+
+      // The deleted file stays deleted.
+      expect(File('${tempDir.path}/vault/proj/Deep.md').existsSync(), isFalse);
+    });
   });
 }
 

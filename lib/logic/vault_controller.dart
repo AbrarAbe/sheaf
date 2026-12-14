@@ -354,6 +354,12 @@ class VaultController extends ChangeNotifier {
     _folders = folders;
     _pinned = await vault.pinnedPaths();
     if (_disposed) return;
+    // A stale selection points at a note that no longer exists on disk (the
+    // file or its containing directory was deleted externally). Clear it so
+    // the editor closes rather than autosaving a deleted note back into life.
+    if (selectedNote != null && !notes.any((n) => n.path == selectedNote!.path)) {
+      selectedNote = null;
+    }
     notifyListeners();
   }
 

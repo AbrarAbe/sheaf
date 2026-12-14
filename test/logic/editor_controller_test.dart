@@ -415,4 +415,72 @@ void main() {
       expect(h.canRedo, isFalse);
     });
   });
+
+  group('closeWithoutFlush (Task 3)', () {
+    test('clears state without writing the pending body', () async {
+      final note = await vault.createNote(title: 'Gone', body: 'original');
+      final controller = EditorController(vault: vault);
+      addTearDown(controller.dispose);
+      await controller.open(note);
+      controller.updateBody('edited');
+      expect(controller.status, EditorStatus.dirty);
+
+      await controller.closeWithoutFlush();
+
+      expect(controller.current, isNull);
+      expect(controller.body, '');
+      expect(controller.status, EditorStatus.clean);
+      // The pending 'edited' body was NOT written to disk.
+      expect((await vault.readNote(note.path)).body, 'original');
+    });
+
+    test('cancels a pending autosave timer', () async {
+      final note = await vault.createNote(title: 'Timer', body: 'a');
+      final controller = EditorController(vault: vault);
+      addTearDown(controller.dispose);
+      await controller.open(note);
+      controller.updateBody('b');
+
+      await controller.closeWithoutFlush();
+
+      // No timer fires to write 'b'; the file keeps its original body.
+      await Future<void>.delayed(const Duration(milliseconds: 1300));
+      expect((await vault.readNote(note.path)).body, 'a');
+    });
+  });
+
+  group('save does not recreate a deleted note (Task 3)', () {
+    test('flush does not write when the file was deleted externally', () async {
+      final note = await vault.createNote(title: 'Doomed', body: 'x');
+      final controller = EditorController(vault: vault);
+      addTearDown(controller.dispose);
+      await controller.open(note);
+      controller.updateBody('edited');
+
+      File('${tempDir.path}/${note.path}').deleteSync();
+      await controller.flush();
+
+      expect(controller.status, EditorStatus.saved);
+      expect(File('${tempDir.path}/${note.path}').existsSync(), isFalse);
+    });
+
+    test('autosave does not write when the containing directory was deleted', () async {
+      final note = await vault.createNote(title: 'Nested', folder: 'proj', body: 'x');
+      final controller = EditorController(
+        vault: vault,
+        autosaveDelay: const Duration(milliseconds: 50),
+      );
+      addTearDown(controller.dispose);
+      await controller.open(note);
+      controller.updateBody('edited');
+
+      Directory('${tempDir.path}/proj').deleteSync(recursive: true);
+      // Wait for the short autosave debounce to fire.
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+
+      expect(controller.status, EditorStatus.saved);
+      expect(File('${tempDir.path}/proj').existsSync(), isFalse);
+      expect(File('${tempDir.path}/proj/Nested.md').existsSync(), isFalse);
+    });
+  });
 }

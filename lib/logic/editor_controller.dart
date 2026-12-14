@@ -218,6 +218,19 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Closes the editor WITHOUT flushing or writing. For notes deleted
+  /// externally (the file or its containing directory vanished), a normal
+  /// [close] would autosave the in-memory body and recreate the deleted file;
+  /// this path cancels the timer and clears state so the note stays deleted.
+  Future<void> closeWithoutFlush() async {
+    _timer?.cancel();
+    _timer = null;
+    _current = null;
+    _body = '';
+    _status = EditorStatus.clean;
+    notifyListeners();
+  }
+
   void updateBody(String value, {TextSelection? selection, bool coalesce = true}) {
     final note = _current;
     if (note == null || value == _body) return;
@@ -277,6 +290,14 @@ class EditorController extends ChangeNotifier {
     // When the body is already at the note-on-disk state (e.g. the user
     // undid an edit back to the baseline), mark saved without writing.
     if (_body == note.body) {
+      _status = EditorStatus.saved;
+      notifyListeners();
+      return;
+    }
+
+    // The note (or its containing directory) was deleted externally. Writing
+    // would recreate the deleted file; mark saved and leave it deleted.
+    if (!_vault.fileOf(note.path).existsSync()) {
       _status = EditorStatus.saved;
       notifyListeners();
       return;

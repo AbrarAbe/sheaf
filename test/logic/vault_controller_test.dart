@@ -486,4 +486,96 @@ void main() {
       }
     });
   });
+
+  group('refresh clears stale selection (Task 3)', () {
+    test('external deletion of the open note clears the selection', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final note = await controller.createNote(title: 'Doomed', body: 'body');
+      controller.selectNote(note);
+      expect(controller.selectedNote?.path, note.path);
+
+      File('${vaultDir.path}/${note.path}').deleteSync();
+      await controller.refresh();
+
+      expect(controller.selectedNote, isNull);
+      expect(controller.notes.map((n) => n.path), isNot(contains(note.path)));
+    });
+
+    test('deleting the containing directory clears the selection', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final note = await controller.createNote(title: 'Nested', folder: 'proj', body: 'b');
+      controller.selectNote(note);
+      expect(controller.selectedNote?.path, note.path);
+
+      Directory('${vaultDir.path}/proj').deleteSync(recursive: true);
+      await controller.refresh();
+
+      expect(controller.selectedNote, isNull);
+      expect(controller.notes.map((n) => n.path), isNot(contains(note.path)));
+    });
+
+    test('an unrelated refresh leaves the selection intact', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final note = await controller.createNote(title: 'Stays', body: 'b');
+      controller.selectNote(note);
+
+      await controller.createNote(title: 'Other', body: 'o');
+      await controller.refresh();
+
+      expect(controller.selectedNote?.path, note.path);
+      expect(controller.notes.map((n) => n.path), contains(note.path));
+    });
+  });
+
+  group('moveNote (Task 2)', () {
+    test('updates the selected note path to the new path', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final source = await controller.createNote(title: 'Doc', folder: 'src', body: '# Doc\nbody');
+      await controller.createFolder('dst');
+      controller.selectNote(source);
+      expect(controller.selectedNote?.path, source.path);
+
+      final newPath = await controller.moveNote(source.path, 'dst');
+
+      expect(newPath, 'dst/Doc.md');
+      expect(controller.selectedNote?.path, 'dst/Doc.md');
+      expect(controller.notes.map((n) => n.path), contains('dst/Doc.md'));
+    });
+
+    test('preserves pin state when the selected note moves', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final source = await controller.createNote(title: 'PinnedMove', body: 'b');
+      await controller.togglePin(source.path);
+      await controller.createFolder('dst');
+      controller.selectNote(source);
+
+      final newPath = await controller.moveNote(source.path, 'dst');
+
+      expect(controller.isPinned(newPath), isTrue);
+      expect(controller.isPinned(source.path), isFalse);
+    });
+
+    test('throws StateError when no vault is open', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+
+      await expectLater(controller.moveNote('ghost.md', ''), throwsStateError);
+    });
+  });
 }

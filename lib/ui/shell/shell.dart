@@ -158,14 +158,20 @@ class _ShellState extends State<Shell> {
     final editor = _editor;
     if (editor == null) return;
 
+    final oldPath = _syncedPath;
     final note = widget.controller.selectedNote;
-    if (note?.path == _syncedPath) return;
+    if (note?.path == oldPath) return;
     _syncedPath = note?.path;
 
     // The note object is already parsed in memory — no disk round-trip,
     // so opening stays safe in any synchronous context.
     if (note == null) {
-      editor.close();
+      final deleted = oldPath != null && !widget.controller.fileOf(oldPath).existsSync();
+      if (deleted) {
+        editor.closeWithoutFlush();
+      } else {
+        editor.close();
+      }
     } else {
       editor.open(note);
     }
