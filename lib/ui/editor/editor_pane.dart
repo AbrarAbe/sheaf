@@ -637,14 +637,19 @@ class _EditorState extends State<_Editor> {
   void _openFind() {
     final selection = _body.selection;
     var prefill = '';
+    int? preferredOffset;
     if (selection.isValid && selection.start >= 0 && selection.end > selection.start) {
       prefill = _body.text.substring(selection.start, selection.end);
+      // In editable modes the selected word's offset maps directly to the
+      // body text the find scans, so that exact occurrence becomes current.
+      // In preview the rendered text differs, so fall back to the first match.
+      if (!_modeIsPreview()) preferredOffset = selection.start;
     }
     _findCtrl?.dispose();
     _findCtrl = TextEditingController(text: prefill);
     setState(() => _findOpen = true);
     _body.addListener(_recomputeFind);
-    _runFind(prefill);
+    _runFind(prefill, preferredOffset: preferredOffset);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _findFocus.requestFocus();
     });
@@ -702,11 +707,13 @@ class _EditorState extends State<_Editor> {
     return buf.toString();
   }
 
-  void _runFind(String query) {
+  void _runFind(String query, {int? preferredOffset}) {
     _lastQuery = query.trim();
     final text = _modeIsPreview() ? _renderedText() : _body.text;
     _matches = matchOffsets(text, _lastQuery, caseSensitive: _caseSensitive);
-    _matchIndex = _matches.isEmpty ? -1 : 0;
+    _matchIndex = preferredOffset != null
+        ? initialMatchIndex(_matches, preferredOffset)
+        : (_matches.isEmpty ? -1 : 0);
     _jumpToCurrentMatch();
     if (mounted) setState(() {});
   }

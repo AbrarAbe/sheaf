@@ -686,6 +686,26 @@ void main() {
       expect(find.text('1/2'), findsOneWidget);
     });
 
+    testWidgets('opening find with a selected word makes that occurrence current (Task 6)', (
+      tester,
+    ) async {
+      await openBody(tester, 'one two one');
+
+      // Select the second "one" (offsets 8-11) — a later occurrence.
+      final field = tester.widget<TextField>(find.byKey(const Key('editor-body')));
+      field.controller!.selection = const TextSelection(baseOffset: 8, extentOffset: 11);
+      await tester.pump();
+
+      invokeOpen(tester);
+      await tester.pump();
+
+      // Prefilled with the selected word and the selected occurrence is current.
+      expect(find.byKey(const Key('find-field')), findsOneWidget);
+      expect(find.text('2/2'), findsOneWidget);
+      final after = tester.widget<TextField>(find.byKey(const Key('editor-body')));
+      expect(after.controller!.selection.baseOffset, 8, reason: 'selected occurrence is current');
+    });
+
     testWidgets('Enter walks matches and wraps around', (tester) async {
       await openBody(tester, 'one two one');
       invokeOpen(tester);

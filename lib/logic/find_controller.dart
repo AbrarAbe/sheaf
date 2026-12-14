@@ -24,3 +24,17 @@ List<int> matchOffsets(String text, String query, {bool caseSensitive = false}) 
   }
   return offsets;
 }
+
+/// Returns the index of the match that begins exactly at [selectionStart],
+/// or 0 (the first match) when no match starts there. Returns -1 when
+/// [offsets] is empty.
+///
+/// Used when opening find with a selected word: the query equals the selected
+/// text, so the occurrence at [selectionStart] is the one the user selected.
+/// A later occurrence (not offset 0) must become the current match — otherwise
+/// [_runFind] would always highlight the first match instead.
+int initialMatchIndex(List<int> offsets, int selectionStart) {
+  if (offsets.isEmpty) return -1;
+  final idx = offsets.indexOf(selectionStart);
+  return idx >= 0 ? idx : 0;
+}
