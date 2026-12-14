@@ -430,6 +430,36 @@ class _EditorState extends State<_Editor> {
     pos.jumpTo(target.clamp(pos.minScrollExtent, pos.maxScrollExtent));
   }
 
+  /// Reveals the caret in the editor viewport with the minimal scroll needed
+  /// (spec story 83 / Task 7 follow-up). Unlike [_centerCaretInView], which
+  /// centers, this scrolls only far enough to bring the caret fully into view
+  /// and is a no-op when it is already visible. Queries the [RenderEditable]
+  /// for the caret's local rect (viewport-relative) and jumps there.
+  void _revealCaretInView() {
+    final sel = _body.selection;
+    if (!sel.isValid) return;
+    final caretOffset = sel.baseOffset;
+    if (!_editScroll.hasClients) return;
+    final pos = _editScroll.position;
+    final scrollable = pos.context as ScrollableState?;
+    final renderEditable = scrollable?.context
+        .findAncestorStateOfType<EditableTextState>()
+        ?.renderEditable;
+    if (renderEditable == null) return;
+    final caretRect = renderEditable.getLocalRectForCaret(TextPosition(offset: caretOffset));
+    final viewportHeight = pos.viewportDimension;
+    // getLocalRectForCaret returns viewport coordinates (relative to current
+    // scroll offset). Already fully visible -> nothing to do.
+    if (caretRect.top >= 0 && caretRect.bottom <= viewportHeight) return;
+    // Scroll the minimal amount so the caret lands just inside the viewport:
+    // down when it is below the bottom edge, up (negative delta) when above.
+    final padding = caretRect.height;
+    final delta = caretRect.bottom > viewportHeight
+        ? (caretRect.bottom - viewportHeight) + padding
+        : caretRect.top - padding;
+    pos.jumpTo((pos.pixels + delta).clamp(pos.minScrollExtent, pos.maxScrollExtent));
+  }
+
   /// Callback for [_EditScrollController.animateTo]. Called when
   /// [_EditScrollController.shouldCenterCaret] is true (mode/note switch),
   /// redirects to [_centerCaretInView] instead of bottom-aligning the caret.
@@ -603,6 +633,20 @@ class _EditorState extends State<_Editor> {
         selection: TextSelection.collapsed(offset: result.selStart),
       );
       _recordBodyChange(coalesce: false);
+      // Spec story 43 / Task 7: a list continuation must reveal the freshly
+      // inserted marker line before any character is typed. When the caret
+      // lands at the very end of the document (the new marker line is the last
+      // line) jump to the bottom as a fast path; otherwise reveal it wherever
+      // it is in the document (story 83). Post-frame so maxScrollExtent and the
+      // caret rect reflect the freshly inserted marker line.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_body.selection.isValid || !_editScroll.hasClients) return;
+        if (_body.selection.start >= _body.text.length) {
+          _editScroll.jumpTo(_editScroll.position.maxScrollExtent);
+        } else {
+          _revealCaretInView();
+        }
+      });
       return;
     }
     if (start != end) {

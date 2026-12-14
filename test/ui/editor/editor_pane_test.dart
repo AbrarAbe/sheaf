@@ -901,7 +901,9 @@ void main() {
       await real(editorController.flush, tester);
     });
 
-    testWidgets('list continuation at the end does NOT auto-scroll', (tester) async {
+    testWidgets('list continuation at the end scrolls to reveal the new line (Task 7)', (
+      tester,
+    ) async {
       final note = await real(() => vaultController.createNote(title: 'List', body: ''), tester);
       await real(() => editorController.open(note), tester);
       await pumpEditor(tester);
@@ -911,13 +913,119 @@ void main() {
       await tester.enterText(find.byKey(const Key('editor-body')), body);
       await tester.pump();
 
+      final maxBefore = bodyPosition(tester).maxScrollExtent;
+      expect(maxBefore, greaterThan(0), reason: 'long body should overflow the editor');
+
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       await tester.pump();
 
-      // The list was continued (a marker line was appended) but the viewport stayed put.
+      // The list was continued (a marker line was appended) and the viewport
+      // jumped to reveal the new line before the next character is typed.
       expect(editorController.body.length, greaterThan(body.length));
-      expect(bodyPosition(tester).pixels, 0, reason: 'list continuation is excluded');
+      expect(bodyPosition(tester).pixels, greaterThan(maxBefore));
+      await real(editorController.flush, tester);
+    });
+
+    testWidgets('task-list continuation at the end scrolls to reveal (Task 7)', (tester) async {
+      final note = await real(() => vaultController.createNote(title: 'Task', body: ''), tester);
+      await real(() => editorController.open(note), tester);
+      await pumpEditor(tester);
+
+      final body = '${List.generate(40, (i) => 'line $i').join('\n')}\n- [x] done task';
+      await tester.enterText(find.byKey(const Key('editor-body')), body);
+      await tester.pump();
+
+      final maxBefore = bodyPosition(tester).maxScrollExtent;
+      expect(maxBefore, greaterThan(0), reason: 'long body should overflow the editor');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump();
+
+      // Continued with an unchecked task marker and scrolled to reveal it.
+      expect(editorController.body, contains('\n- [ ] '));
+      expect(bodyPosition(tester).pixels, greaterThan(maxBefore));
+      await real(editorController.flush, tester);
+    });
+
+    testWidgets('list continuation mid-document reveals the new line (story 83)', (tester) async {
+      final note = await real(() => vaultController.createNote(title: 'MidList', body: ''), tester);
+      await real(() => editorController.open(note), tester);
+      await pumpEditor(tester);
+
+      // 40-line body; line 35 (index 34) is a list item, with lines below it so
+      // the continued marker line is NOT at the end of the document.
+      final body = List.generate(40, (i) => i == 34 ? '- item 35' : 'line ${i + 1}').join('\n');
+      await tester.enterText(find.byKey(const Key('editor-body')), body);
+      await tester.pump();
+
+      final pos = bodyPosition(tester);
+      final viewportHeight = pos.viewportDimension;
+      expect(viewportHeight, greaterThan(0));
+      expect(pos.maxScrollExtent, greaterThan(0), reason: 'long body should overflow the editor');
+
+      // Park the caret at the end of the list item (end of line index 34).
+      final caretOffset = body.indexOf('- item 35') + '- item 35'.length;
+      final field = tester.widget<TextField>(find.byKey(const Key('editor-body')));
+      field.controller!.selection = TextSelection.collapsed(offset: caretOffset);
+      await tester.pump();
+
+      EditableTextState editable() => tester.state<EditableTextState>(
+        find.descendant(
+          of: find.byKey(const Key('editor-body')),
+          matching: find.byType(EditableText),
+        ),
+      );
+
+      // Scroll so the caret's line bottom sits exactly at the viewport bottom:
+      // the continued line (one line below) is then off-screen. This makes the
+      // test a true regression test — without the fix the continued caret stays
+      // below the viewport.
+      var re = editable().renderEditable;
+      var caretRect = re.getLocalRectForCaret(TextPosition(offset: caretOffset));
+      final caretAbsBottom = caretRect.bottom + pos.pixels;
+      pos.jumpTo((caretAbsBottom - viewportHeight).clamp(pos.minScrollExtent, pos.maxScrollExtent));
+      await tester.pump();
+
+      // Sanity: the caret line's bottom really is at the viewport bottom now,
+      // so the one-line-below continuation is off-screen before Enter.
+      re = editable().renderEditable;
+      caretRect = re.getLocalRectForCaret(TextPosition(offset: caretOffset));
+      expect(
+        (caretRect.bottom - viewportHeight).abs(),
+        lessThan(viewportHeight * 0.1),
+        reason: 'caret line should sit at the bottom edge before Enter',
+      );
+      expect(pos.pixels, greaterThan(0), reason: 'test must actually scroll down');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump();
+
+      // The list was continued: a new marker line exists below the list item.
+      expect(editorController.body.length, greaterThan(body.length));
+      expect(editorController.body, contains('\n- item 35\n- '));
+
+      // The new caret (on the continued marker line) is fully visible without
+      // another character being typed.
+      final newCaret = tester
+          .widget<TextField>(find.byKey(const Key('editor-body')))
+          .controller!
+          .selection
+          .baseOffset;
+      re = editable().renderEditable;
+      final newCaretRect = re.getLocalRectForCaret(TextPosition(offset: newCaret));
+      expect(
+        newCaretRect.top,
+        greaterThanOrEqualTo(0),
+        reason: 'continued caret should not be above the viewport',
+      );
+      expect(
+        newCaretRect.bottom,
+        lessThanOrEqualTo(viewportHeight),
+        reason: 'continued caret should be visible within the viewport after Enter',
+      );
       await real(editorController.flush, tester);
     });
   });
