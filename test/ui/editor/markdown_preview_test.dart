@@ -273,6 +273,40 @@ code line
     expect(left - previewRect.left, lessThan(33),
         reason: 'non-list text must not be indented by a marker width');
   });
+  testWidgets(
+    'checked task icon is centered in marker column and on first text line (v0.3.9 Task 1)',
+    (tester) async {
+      await pumpPreview(tester, '- [x] checked task');
+      final icon = find.byIcon(Icons.check_box_rounded);
+      final text = find.text('checked task', findRichText: true);
+      expect(icon, findsOneWidget);
+      expect(text, findsOneWidget);
+      _expectTaskIconCentered(tester, icon, text, 'checked');
+    },
+  );
+
+  testWidgets(
+    'unchecked task icon is centered in marker column and on first text line (v0.3.9 Task 1)',
+    (tester) async {
+      await pumpPreview(tester, '- [ ] unchecked task');
+      final icon = find.byIcon(Icons.check_box_outline_blank_rounded);
+      final text = find.text('unchecked task', findRichText: true);
+      expect(icon, findsOneWidget);
+      expect(text, findsOneWidget);
+      _expectTaskIconCentered(tester, icon, text, 'unchecked');
+    },
+  );
+
+}
+
+void _expectTaskIconCentered(WidgetTester tester, Finder icon, Finder text, String state) {
+  const markerColumnWidth = 32.0;
+  const tolerance = 3.0;
+  final iconCenter = tester.getCenter(icon);
+  final textRect = tester.getRect(text);
+  final expectedCenterX = textRect.left - markerColumnWidth / 2;
+  expect((iconCenter.dx - expectedCenterX).abs(), lessThan(tolerance));
+  expect((iconCenter.dy - textRect.center.dy).abs(), lessThan(tolerance));
 }
 
 bool _hasUnderlinedText(InlineSpan span, String needle) {

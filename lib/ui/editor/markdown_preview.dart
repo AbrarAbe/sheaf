@@ -205,13 +205,7 @@ class MarkdownPreview extends StatelessWidget {
             decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
           ),
         ),
-        CheckBoxConfig(
-          builder: (checked) => Icon(
-            checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-            size: 18,
-            color: checked ? theme.colorScheme.primary : quire.textTertiary,
-          ),
-        ),
+        CheckBoxConfig(builder: (checked) => _taskCheckbox(checked, theme, quire)),
       ],
     );
 
@@ -250,6 +244,23 @@ class MarkdownPreview extends StatelessWidget {
       SpanNodeGeneratorWithTag(tag: 'u', generator: (e, config, visitor) => _UnderlineNode(e)),
     ],
   );
+
+  /// Task-list checkbox marker, centered in the marker column and aligned
+  /// with the first line of its item text.
+  Widget _taskCheckbox(bool checked, ThemeData theme, QuireColors quire) {
+    final lineHeight = 26 * _scale;
+    return SizedBox(
+      width: 32,
+      height: lineHeight,
+      child: Center(
+        child: Icon(
+          checked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+          size: 18,
+          color: checked ? theme.colorScheme.primary : quire.textTertiary,
+        ),
+      ),
+    );
+  }
 
   Widget _image(String url, Map<String, String> attributes) {
     final rawAlt = attributes['alt'] ?? '';
