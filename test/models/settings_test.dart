@@ -97,6 +97,17 @@ void main() {
     });
   });
 
+  group('v0.3.9 preview tag setting', () {
+    test('defaults visible and round-trips through JSON', () {
+      const s = AppSettings();
+      expect(s.showPreviewTags, isTrue);
+      final hidden = s.copyWith(showPreviewTags: false);
+      expect(hidden.showPreviewTags, isFalse);
+      expect(AppSettings.fromJson(hidden.toJson()), hidden);
+      expect(s, isNot(hidden));
+    });
+  });
+
   group('sidebar visibility per tier (task 10)', () {
     test('defaults: expanded shown, full and stack hidden', () {
       const s = AppSettings();

@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/ui/editor/markdown_preview.dart';
 
 // 1×1 transparent PNG.
@@ -22,7 +22,12 @@ void main() {
 
   tearDown(() async => tempDir.delete(recursive: true));
 
-  Future<void> pumpPreview(WidgetTester tester, String body, {double width = 800}) async {
+  Future<void> pumpPreview(
+    WidgetTester tester,
+    String body, {
+    double width = 800,
+    bool? showPreviewTags,
+  }) async {
     tester.view.physicalSize = Size(width, 600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -33,7 +38,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: MarkdownPreview(body: body, vaultRoot: tempDir, scrollController: scrollController),
+          body: MarkdownPreview(
+            body: body,
+            vaultRoot: tempDir,
+            scrollController: scrollController,
+            showPreviewTags: showPreviewTags ?? true,
+          ),
         ),
       ),
     );
@@ -74,8 +84,7 @@ code line
     expect(box.size.width, 300);
   });
 
-  testWidgets('images with whitespace in filename render via URL encoding',
-      (tester) async {
+  testWidgets('images with whitespace in filename render via URL encoding', (tester) async {
     // Files are stored verbatim on disk (`My Photo.png`) but appear in
     // markdown as URL-encoded (`My%20Photo.png`) because spaces aren't
     // valid in markdown URLs. The resolver must decode before lookup.
@@ -120,9 +129,7 @@ code line
     addTearDown(scrollController.dispose);
 
     const accent = Color(0xFF123456);
-    final theme = ThemeData(
-      colorScheme: const ColorScheme.light().copyWith(primary: accent),
-    );
+    final theme = ThemeData(colorScheme: const ColorScheme.light().copyWith(primary: accent));
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
@@ -145,8 +152,9 @@ code line
     expect(linkFinder, findsOneWidget, reason: 'link span with theme accent color not found');
   });
 
-  testWidgets('pre-migration attachments/ path resolves after rename (v0.3.4 Task 6)',
-      (tester) async {
+  testWidgets('pre-migration attachments/ path resolves after rename (v0.3.4 Task 6)', (
+    tester,
+  ) async {
     // Post-migration state: the directory was renamed to `.attachments/`
     // but old notes still say `attachments/foo.png` in their markdown.
     // The resolver must fall back to the legacy path when the canonical
@@ -160,8 +168,7 @@ code line
     expect(box.size.width, 300);
   });
 
-  testWidgets('canonical .attachments/ path still resolves (v0.3.4 Task 6)',
-      (tester) async {
+  testWidgets('canonical .attachments/ path still resolves (v0.3.4 Task 6)', (tester) async {
     // Post-migration imports write to `.attachments/`. The resolver must
     // keep finding those files (regression guard against the fallback
     // logic above).
@@ -183,16 +190,7 @@ code line
     // 1, 2, 3, 4, 5 spaces and a tab all render as a dedented paragraph.
     // None of them should render as a `<pre>` code block, and the raw
     // leading spaces must not appear in the visible text.
-    for (final indent in [
-      ' ',
-      '  ',
-      '   ',
-      '    ',
-      '     ',
-      '        ',
-      '\t',
-      '\t\t',
-    ]) {
+    for (final indent in [' ', '  ', '   ', '    ', '     ', '        ', '\t', '\t\t']) {
       final body = 'before\n\n${indent}indented line one\n${indent}indented line two\n\nafter';
       await pumpPreview(tester, body);
 
@@ -226,8 +224,7 @@ code line
     expect(find.text('void main() {}', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('wrapped list item content aligns as hanging indent (v0.3.5 Task 4)',
-      (tester) async {
+  testWidgets('wrapped list item content aligns as hanging indent (v0.3.5 Task 4)', (tester) async {
     // The preview renders each list item as
     // Row(marker SizedBox, Flexible content) — the content is its own
     // RichText inside the Row, so wrapped lines in the content align
@@ -245,19 +242,24 @@ code line
     final contentLeft = tester.getTopLeft(content).dx;
     final outer = find.byType(RichText).first;
     final outerLeft = tester.getTopLeft(outer).dx;
-    expect(contentLeft, greaterThan(outerLeft + 5),
-        reason: 'list item content must be indented past the marker');
+    expect(
+      contentLeft,
+      greaterThan(outerLeft + 5),
+      reason: 'list item content must be indented past the marker',
+    );
 
     // The content RichText is a single widget; all its wrapped lines
     // share the same left edge. That IS the hanging indent.
     // Verify the content widget spans multiple lines by height.
     final contentHeight = tester.getSize(content).height;
-    expect(contentHeight, greaterThan(30),
-        reason: 'the list item content must wrap to multiple lines');
+    expect(
+      contentHeight,
+      greaterThan(30),
+      reason: 'the list item content must wrap to multiple lines',
+    );
   });
 
-  testWidgets('non-list wrapped text has no hanging indent (v0.3.5 Task 4)',
-      (tester) async {
+  testWidgets('non-list wrapped text has no hanging indent (v0.3.5 Task 4)', (tester) async {
     // Non-list paragraphs wrap at the left edge — no indent.
     // Control case: if a future refactor accidentally applies hanging
     // indent to non-list text, this test catches it.
@@ -270,8 +272,11 @@ code line
     // padding), with no marker offset.
     final previewRect = tester.getRect(find.byType(MarkdownPreview));
     // Allow for preview padding (up to ~24px), but NOT a marker indent.
-    expect(left - previewRect.left, lessThan(33),
-        reason: 'non-list text must not be indented by a marker width');
+    expect(
+      left - previewRect.left,
+      lessThan(33),
+      reason: 'non-list text must not be indented by a marker width',
+    );
   });
   testWidgets(
     'checked task icon is centered in marker column and on first text line (v0.3.9 Task 1)',
@@ -297,6 +302,31 @@ code line
     },
   );
 
+  testWidgets('inline tags render by default (v0.3.9 Task 5)', (tester) async {
+    await pumpPreview(tester, 'see #foo now');
+    final visible = _visibleText(tester);
+    expect(visible, contains('#foo'));
+  });
+
+  testWidgets('showPreviewTags false hides inline tags (v0.3.9 Task 5)', (tester) async {
+    await pumpPreview(tester, 'see #foo now', showPreviewTags: false);
+    final visible = _visibleText(tester);
+    expect(visible, isNot(contains('#foo')));
+    expect(visible, contains('see'));
+    expect(visible, contains('now'));
+  });
+
+  testWidgets('showPreviewTags false keeps tags inside fenced code (v0.3.9 Task 5)', (
+    tester,
+  ) async {
+    await pumpPreview(tester, '```\n#foo\n```', showPreviewTags: false);
+    expect(find.text('#foo', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('showPreviewTags false keeps a # Heading (v0.3.9 Task 5)', (tester) async {
+    await pumpPreview(tester, '# Heading', showPreviewTags: false);
+    expect(find.text('Heading', findRichText: true), findsOneWidget);
+  });
 }
 
 void _expectTaskIconCentered(WidgetTester tester, Finder icon, Finder text, String state) {
@@ -340,5 +370,4 @@ String _visibleText(WidgetTester tester) {
     walk(rt.text);
   }
   return buffer.toString();
-
 }

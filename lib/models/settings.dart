@@ -20,6 +20,7 @@ class AppSettings {
     this.shortcutOverrides = const {},
     this.normalModeEnabled = true,
     this.markdownModeEnabled = true,
+    this.showPreviewTags = true,
   });
 
   /// Absolute path of the chosen vault folder, or null until one is picked.
@@ -78,6 +79,9 @@ class AppSettings {
   /// Whether Markdown mode is available (v0.3.9).
   final bool markdownModeEnabled;
 
+  /// Whether rendered Preview shows inline `#tags` (v0.3.9).
+  final bool showPreviewTags;
+
   /// Note: `??` semantics mean nulls cannot be written through [copyWith].
   AppSettings copyWith({
     String? vaultPath,
@@ -96,6 +100,7 @@ class AppSettings {
     Map<String, String>? shortcutOverrides,
     bool? normalModeEnabled,
     bool? markdownModeEnabled,
+    bool? showPreviewTags,
   }) => AppSettings(
     vaultPath: vaultPath ?? this.vaultPath,
     vaultPaths: vaultPaths ?? this.vaultPaths,
@@ -113,6 +118,7 @@ class AppSettings {
     shortcutOverrides: shortcutOverrides ?? this.shortcutOverrides,
     normalModeEnabled: normalModeEnabled ?? this.normalModeEnabled,
     markdownModeEnabled: markdownModeEnabled ?? this.markdownModeEnabled,
+    showPreviewTags: showPreviewTags ?? this.showPreviewTags,
   );
 
   Map<String, Object?> toJson() => {
@@ -132,6 +138,7 @@ class AppSettings {
     if (shortcutOverrides.isNotEmpty) 'shortcutOverrides': shortcutOverrides,
     'normalModeEnabled': normalModeEnabled,
     'markdownModeEnabled': markdownModeEnabled,
+    'showPreviewTags': showPreviewTags,
   };
   factory AppSettings.fromJson(Map<String, Object?> json) {
     List<String>? vps;
@@ -175,6 +182,7 @@ class AppSettings {
       shortcutOverrides: overrides,
       normalModeEnabled: json['normalModeEnabled'] as bool? ?? true,
       markdownModeEnabled: json['markdownModeEnabled'] as bool? ?? true,
+      showPreviewTags: json['showPreviewTags'] as bool? ?? true,
     );
   }
   @override
@@ -195,7 +203,8 @@ class AppSettings {
       other.newNotePicker == newNotePicker &&
       _mapEq(other.shortcutOverrides, shortcutOverrides) &&
       other.normalModeEnabled == normalModeEnabled &&
-      other.markdownModeEnabled == markdownModeEnabled;
+      other.markdownModeEnabled == markdownModeEnabled &&
+      other.showPreviewTags == showPreviewTags;
 
   @override
   int get hashCode => Object.hash(
@@ -215,6 +224,7 @@ class AppSettings {
     Object.hashAllUnordered(shortcutOverrides.entries.map((e) => Object.hash(e.key, e.value))),
     normalModeEnabled,
     markdownModeEnabled,
+    showPreviewTags,
   );
 }
 

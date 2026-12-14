@@ -215,6 +215,19 @@ void main() {
     expect(reloaded.settings.markdownModeEnabled, isFalse);
   });
 
+  test('show preview tags setting persists through the controller', () async {
+    final controller = makeController();
+    addTearDown(controller.dispose);
+    await controller.initialize();
+    await controller.setShowPreviewTags(false);
+    expect(controller.settings.showPreviewTags, isFalse);
+
+    final reloaded = makeController();
+    addTearDown(reloaded.dispose);
+    await reloaded.initialize();
+    expect(reloaded.settings.showPreviewTags, isFalse);
+  });
+
   group('selection and filtering', () {
     test('null folder shows every note, picking one scopes it', () async {
       final controller = makeController();

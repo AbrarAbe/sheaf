@@ -1289,6 +1289,7 @@ class _EditorState extends State<_Editor> {
                                         body: _body.text,
                                         vaultRoot: controller.vaultRoot,
                                         baseFontSize: widget.baseFontSize ?? 16,
+                                        showPreviewTags: widget.settings?.showPreviewTags ?? true,
                                         previewPadding: widget.focusMode
                                             ? const EdgeInsets.fromLTRB(0, 8, 24, 10)
                                             : const EdgeInsets.fromLTRB(24, 8, 24, 10),

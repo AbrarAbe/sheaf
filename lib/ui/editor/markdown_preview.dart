@@ -97,6 +97,7 @@ class MarkdownPreview extends StatelessWidget {
     required this.scrollController,
     this.previewPadding,
     this.baseFontSize = 16,
+    this.showPreviewTags = true,
   });
 
   final String body;
@@ -106,6 +107,12 @@ class MarkdownPreview extends StatelessWidget {
 
   /// Base size from settings (story 16); all preview sizes scale by it/16.
   final double baseFontSize;
+
+  /// Whether rendered inline `#tags` are shown (v0.3.9 task 5). When false
+  /// prose tags are removed from the rendered text; tags inside inline code
+  /// spans and fenced code blocks stay literal. Defaults to true (current
+  /// behavior preserved).
+  final bool showPreviewTags;
 
   double get _scale => baseFontSize / 16;
 
@@ -230,7 +237,10 @@ class MarkdownPreview extends StatelessWidget {
         // padding: const EdgeInsets.only(top: 2, right: 24, bottom: 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: _generator().buildWidgets(prepareMarkdownForPreview(body), config: config),
+          children: _generator().buildWidgets(
+            prepareMarkdownForPreview(body, showTags: showPreviewTags),
+            config: config,
+          ),
         ),
       ),
     );
@@ -247,10 +257,23 @@ class MarkdownPreview extends StatelessWidget {
 
   /// Task-list checkbox marker, centered in the marker column and aligned
   /// with the first line of its item text.
+  ///
+  /// markdown_widget wraps the widget returned by [CheckBoxConfig.builder] in
+  /// a [WidgetSpan] whose default [PlaceholderSpan.alignment] is `bottom` —
+  /// the child's bottom edge sits on the marker column's line bottom. A bare
+  /// icon is therefore pinned to the top-left of the 32px marker column
+  /// (`ListConfig.marginLeft` default) and floats above the first text line.
+  ///
+  /// We wrap the icon in a box exactly as tall as the first text line (the
+  /// paragraph line height) and as wide as the marker column, centering the
+  /// icon both ways. The box's bottom is aligned to the line bottom and its
+  /// height equals the line height, so the box spans the first line exactly
+  /// and the icon's center lands on the first line's vertical center.
   Widget _taskCheckbox(bool checked, ThemeData theme, QuireColors quire) {
+    // First line height of item text: fontSize(16 * _scale) * height(26/16).
     final lineHeight = 26 * _scale;
     return SizedBox(
-      width: 32,
+      width: 32, // ListConfig.marginLeft default — marker column width.
       height: lineHeight,
       child: Center(
         child: Icon(

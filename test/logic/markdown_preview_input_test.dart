@@ -60,4 +60,65 @@ void main() {
       expect(prepareMarkdownForPreview(source), '- Parent\r\n  - \u200B\r\n\r\nAfter');
     });
   });
+
+  group('prepareMarkdownForPreview showTags (v0.3.9 task 5)', () {
+    test('defaults to showing inline tags', () {
+      expect(prepareMarkdownForPreview('see #foo now'), 'see #foo now');
+    });
+
+    test('showTags true keeps inline tags', () {
+      expect(prepareMarkdownForPreview('see #foo now', showTags: true), 'see #foo now');
+    });
+
+    test('showTags false hides inline tags', () {
+      expect(prepareMarkdownForPreview('see #foo now', showTags: false), 'see  now');
+    });
+
+    test('showTags false hides multiple tags on one line', () {
+      expect(prepareMarkdownForPreview('#alpha and #beta', showTags: false), ' and ');
+    });
+
+    test('showTags false leaves a # Heading alone (not a tag)', () {
+      expect(prepareMarkdownForPreview('# Heading', showTags: false), '# Heading');
+      expect(prepareMarkdownForPreview('## Sub heading', showTags: false), '## Sub heading');
+    });
+
+    test('showTags false leaves tags inside inline code', () {
+      expect(prepareMarkdownForPreview('a `#foo` b', showTags: false), 'a `#foo` b');
+    });
+
+    test(
+      'showTags false hides a prose tag but keeps an inline-code tag on the same line (tag first)',
+      () {
+        // Story 81: tag hiding is region-aware, not line-granular. A line with
+        // both prose and inline code must hide the prose tag and keep the code
+        // tag literal, preserving the surrounding prose.
+        const source = 'a #foo and `#bar`';
+        expect(prepareMarkdownForPreview(source, showTags: false), 'a  and `#bar`');
+      },
+    );
+
+    test(
+      'showTags false hides a prose tag but keeps an inline-code tag on the same line (code first)',
+      () {
+        const source = '`#foo` and #bar';
+        expect(prepareMarkdownForPreview(source, showTags: false), '`#foo` and ');
+      },
+    );
+
+    test('showTags false keeps tags inside a multi-line inline code span', () {
+      const source = '`\n#foo\n`';
+      expect(prepareMarkdownForPreview(source, showTags: false), source);
+    });
+
+    test('showTags false leaves tags inside fenced code', () {
+      const source = '```\n#foo\n```';
+      expect(prepareMarkdownForPreview(source, showTags: false), source);
+    });
+
+    test('showTags false leaves an empty-list placeholder intact', () {
+      const source = '- Parent text\n  - ';
+      expect(prepareMarkdownForPreview(source, showTags: false), '- Parent text\n  - \u200B');
+    });
+  });
 }

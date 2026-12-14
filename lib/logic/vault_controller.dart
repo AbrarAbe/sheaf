@@ -231,6 +231,14 @@ class VaultController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Persists whether rendered Preview shows inline `#tags` (v0.3.9).
+  Future<void> setShowPreviewTags(bool value) async {
+    if (value == _settings.showPreviewTags) return;
+    _settings = _settings.copyWith(showPreviewTags: value);
+    await _settingsRepo.save(_settings);
+    notifyListeners();
+  }
+
   /// Persists per-tier sidebar visibility (spec story 15 / task 10).
   Future<void> setSidebarVisibility(WindowTier tier, bool visible) async {
     final next = switch (tier) {

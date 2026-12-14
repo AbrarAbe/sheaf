@@ -48,6 +48,14 @@ class NotesSettings extends StatelessWidget {
               value: controller.settings.markdownModeEnabled,
               onChanged: controller.setMarkdownModeEnabled,
             ),
+            SwitchListTile(
+              key: const Key('preview-tags-switch'),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text('Show inline tags in preview', style: theme.textTheme.bodySmall),
+              value: controller.settings.showPreviewTags,
+              onChanged: controller.setShowPreviewTags,
+            ),
           ],
         );
       },

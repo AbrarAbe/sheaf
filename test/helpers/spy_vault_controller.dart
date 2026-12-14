@@ -51,6 +51,8 @@ class SpyVaultController extends VaultController {
   final normalModeEnabledCalls = <bool>[];
   bool markdownModeEnabled = true;
   final markdownModeEnabledCalls = <bool>[];
+  bool showPreviewTags = true;
+  final showPreviewTagsCalls = <bool>[];
   final createdNoteCalls = <({String title, String? folder})>[];
 
   /// Records every [duplicateNote] call so parent widget tests can observe it.
@@ -158,6 +160,7 @@ class SpyVaultController extends VaultController {
     newNotePicker: newNotePicker,
     normalModeEnabled: normalModeEnabled,
     markdownModeEnabled: markdownModeEnabled,
+    showPreviewTags: showPreviewTags,
     shortcutOverrides: Map.unmodifiable(shortcutOverrides),
   );
 
@@ -218,6 +221,13 @@ class SpyVaultController extends VaultController {
   Future<void> setMarkdownModeEnabled(bool value) async {
     markdownModeEnabledCalls.add(value);
     markdownModeEnabled = value;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setShowPreviewTags(bool value) async {
+    showPreviewTagsCalls.add(value);
+    showPreviewTags = value;
     notifyListeners();
   }
 

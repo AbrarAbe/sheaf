@@ -402,6 +402,15 @@ void main() {
     await tester.pump();
     expect(controller.markdownModeEnabledCalls, [false]);
   });
+
+  testWidgets('preview tags switch records the choice', (tester) async {
+    final controller = await pumpSettings(tester);
+    await openCategory(tester, SettingsCategory.notes);
+    await tester.ensureVisible(find.byKey(const Key('preview-tags-switch')));
+    await tester.tap(find.byKey(const Key('preview-tags-switch')));
+    await tester.pump();
+    expect(controller.showPreviewTagsCalls, [false]);
+  });
 }
 
 const String _validMatugenJson = '''
