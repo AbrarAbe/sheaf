@@ -80,6 +80,23 @@ void main() {
     });
   });
 
+  group('v0.3.9 editor mode settings', () {
+    test('defaults both editable modes enabled', () {
+      const s = AppSettings();
+      expect(s.normalModeEnabled, isTrue);
+      expect(s.markdownModeEnabled, isTrue);
+    });
+
+    test('copyWith, JSON, and equality include mode availability', () {
+      const s = AppSettings();
+      final changed = s.copyWith(normalModeEnabled: false, markdownModeEnabled: false);
+      expect(changed.normalModeEnabled, isFalse);
+      expect(changed.markdownModeEnabled, isFalse);
+      expect(AppSettings.fromJson(changed.toJson()), changed);
+      expect(s, isNot(changed));
+    });
+  });
+
   group('sidebar visibility per tier (task 10)', () {
     test('defaults: expanded shown, full and stack hidden', () {
       const s = AppSettings();

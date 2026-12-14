@@ -198,6 +198,23 @@ void main() {
     expect(reloaded.settings.newNotePicker, NewNotePicker.system);
   });
 
+  test('normal and markdown mode settings persist through the controller', () async {
+    final controller = makeController();
+    addTearDown(controller.dispose);
+    await controller.initialize();
+
+    await controller.setNormalModeEnabled(false);
+    await controller.setMarkdownModeEnabled(false);
+    expect(controller.settings.normalModeEnabled, isFalse);
+    expect(controller.settings.markdownModeEnabled, isFalse);
+
+    final reloaded = makeController();
+    addTearDown(reloaded.dispose);
+    await reloaded.initialize();
+    expect(reloaded.settings.normalModeEnabled, isFalse);
+    expect(reloaded.settings.markdownModeEnabled, isFalse);
+  });
+
   group('selection and filtering', () {
     test('null folder shows every note, picking one scopes it', () async {
       final controller = makeController();

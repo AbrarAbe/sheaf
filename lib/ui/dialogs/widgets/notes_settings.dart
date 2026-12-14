@@ -32,6 +32,22 @@ class NotesSettings extends StatelessWidget {
                 value ? NewNotePicker.system : NewNotePicker.builtin,
               ),
             ),
+            SwitchListTile(
+              key: const Key('normal-mode-enabled-switch'),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text('Normal editing mode available', style: theme.textTheme.bodySmall),
+              value: controller.settings.normalModeEnabled,
+              onChanged: controller.setNormalModeEnabled,
+            ),
+            SwitchListTile(
+              key: const Key('markdown-mode-enabled-switch'),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text('Markdown editing mode available', style: theme.textTheme.bodySmall),
+              value: controller.settings.markdownModeEnabled,
+              onChanged: controller.setMarkdownModeEnabled,
+            ),
           ],
         );
       },

@@ -47,6 +47,10 @@ class SpyVaultController extends VaultController {
   final pinnedExpandedToggles = <bool>[];
   NewNotePicker newNotePicker = NewNotePicker.builtin;
   final newNotePickers = <NewNotePicker>[];
+  bool normalModeEnabled = true;
+  final normalModeEnabledCalls = <bool>[];
+  bool markdownModeEnabled = true;
+  final markdownModeEnabledCalls = <bool>[];
   final createdNoteCalls = <({String title, String? folder})>[];
 
   /// Records every [duplicateNote] call so parent widget tests can observe it.
@@ -152,6 +156,8 @@ class SpyVaultController extends VaultController {
     showWindowControls: showWindowControls,
     pinnedExpanded: pinnedExpanded,
     newNotePicker: newNotePicker,
+    normalModeEnabled: normalModeEnabled,
+    markdownModeEnabled: markdownModeEnabled,
     shortcutOverrides: Map.unmodifiable(shortcutOverrides),
   );
 
@@ -198,6 +204,20 @@ class SpyVaultController extends VaultController {
   Future<void> setNewNotePicker(NewNotePicker picker) async {
     newNotePickers.add(picker);
     newNotePicker = picker;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setNormalModeEnabled(bool value) async {
+    normalModeEnabledCalls.add(value);
+    normalModeEnabled = value;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setMarkdownModeEnabled(bool value) async {
+    markdownModeEnabledCalls.add(value);
+    markdownModeEnabled = value;
     notifyListeners();
   }
 

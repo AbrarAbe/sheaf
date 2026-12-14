@@ -21,7 +21,17 @@ class EditorController extends ChangeNotifier {
     this.autosaveDelay = const Duration(seconds: 1),
     this.initialMode = EditorMode.normal,
     this.onModeChanged,
-  });
+    this._normalModeEnabled = true,
+    this._markdownModeEnabled = true,
+  }) {
+    // If the requested opening mode is unavailable (disabled via settings),
+    // land on Preview, which is always enabled. Do NOT invoke onModeChanged
+    // here — this is a constructor-time normalization, not a user action, and
+    // the shell persists the opening mode independently.
+    if (!_isModeEnabled(_mode)) {
+      _mode = EditorMode.preview;
+    }
+  }
 
   final VaultRepository _vault;
 
@@ -33,6 +43,15 @@ class EditorController extends ChangeNotifier {
 
   /// Called after a real mode change so the shell can persist it.
   final void Function(EditorMode mode)? onModeChanged;
+
+  bool _normalModeEnabled;
+  bool _markdownModeEnabled;
+
+  /// Whether the Normal (word-like) editor mode is available (v0.3.9).
+  bool get normalModeEnabled => _normalModeEnabled;
+
+  /// Whether the Markdown (raw source) editor mode is available (v0.3.9).
+  bool get markdownModeEnabled => _markdownModeEnabled;
 
   Note? _current;
   String _body = '';
@@ -103,8 +122,10 @@ class EditorController extends ChangeNotifier {
   /// Which surface the editor renders right now (spec story 12).
   EditorMode get mode => _mode;
 
-  /// Switches surfaces; no-op when [value] equals the current mode.
+  /// Switches surfaces; no-op when [value] equals the current mode or when
+  /// [value] is a disabled mode (v0.3.9 task 4).
   void setMode(EditorMode value) {
+    if (!_isModeEnabled(value)) return;
     if (value == _mode) return;
     _mode = value;
     onModeChanged?.call(value);
@@ -112,12 +133,38 @@ class EditorController extends ChangeNotifier {
   }
 
   void cycleMode() {
-    final next = switch (_mode) {
-      EditorMode.normal => EditorMode.markdown,
-      EditorMode.markdown => EditorMode.preview,
-      EditorMode.preview => EditorMode.normal,
-    };
-    setMode(next);
+    const order = [EditorMode.normal, EditorMode.markdown, EditorMode.preview];
+    final start = order.indexOf(_mode);
+    for (var step = 1; step <= order.length; step++) {
+      final candidate = order[(start + step) % order.length];
+      if (_isModeEnabled(candidate)) {
+        setMode(candidate);
+        return;
+      }
+    }
+  }
+
+  /// Whether [mode] may be entered. Preview is always available; the editable
+  /// modes honor the persisted toggles (v0.3.9 task 4).
+  bool _isModeEnabled(EditorMode mode) => switch (mode) {
+    EditorMode.normal => _normalModeEnabled,
+    EditorMode.markdown => _markdownModeEnabled,
+    EditorMode.preview => true,
+  };
+
+  /// Updates which editable modes are available at runtime (v0.3.9 task 4).
+  /// If the currently active mode becomes disabled, moves immediately to
+  /// Preview and reports the change through [onModeChanged]. Preview is always
+  /// enabled, so the editor never becomes unusable.
+  void setEnabledModes({required bool normal, required bool markdown}) {
+    if (normal == _normalModeEnabled && markdown == _markdownModeEnabled) return;
+    _normalModeEnabled = normal;
+    _markdownModeEnabled = markdown;
+    if (!_isModeEnabled(_mode)) {
+      _mode = EditorMode.preview;
+      onModeChanged?.call(EditorMode.preview);
+    }
+    notifyListeners();
   }
 
   /// Vault directory, for resolving vault-relative image links.

@@ -215,6 +215,22 @@ class VaultController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Persists whether the Normal (word-like) editor mode is available (v0.3.9).
+  Future<void> setNormalModeEnabled(bool value) async {
+    if (value == _settings.normalModeEnabled) return;
+    _settings = _settings.copyWith(normalModeEnabled: value);
+    await _settingsRepo.save(_settings);
+    notifyListeners();
+  }
+
+  /// Persists whether the Markdown (raw source) editor mode is available (v0.3.9).
+  Future<void> setMarkdownModeEnabled(bool value) async {
+    if (value == _settings.markdownModeEnabled) return;
+    _settings = _settings.copyWith(markdownModeEnabled: value);
+    await _settingsRepo.save(_settings);
+    notifyListeners();
+  }
+
   /// Persists per-tier sidebar visibility (spec story 15 / task 10).
   Future<void> setSidebarVisibility(WindowTier tier, bool visible) async {
     final next = switch (tier) {

@@ -483,4 +483,98 @@ void main() {
       expect(File('${tempDir.path}/proj/Nested.md').existsSync(), isFalse);
     });
   });
+
+  group('editor mode enablement (v0.3.9 task 4)', () {
+    test('defaults enable both editable modes and preview', () {
+      final controller = EditorController(vault: vault);
+      addTearDown(controller.dispose);
+      expect(controller.normalModeEnabled, isTrue);
+      expect(controller.markdownModeEnabled, isTrue);
+    });
+
+    test('setMode rejects a disabled mode', () {
+      final controller = EditorController(vault: vault, markdownModeEnabled: false);
+      addTearDown(controller.dispose);
+      expect(controller.mode, EditorMode.normal);
+
+      controller.setMode(EditorMode.markdown);
+      expect(controller.mode, EditorMode.normal);
+
+      // preview stays reachable even when markdown is disabled.
+      controller.setMode(EditorMode.preview);
+      expect(controller.mode, EditorMode.preview);
+    });
+
+    test('cycleMode skips a disabled mode', () {
+      final controller = EditorController(vault: vault, markdownModeEnabled: false);
+      addTearDown(controller.dispose);
+
+      expect(controller.mode, EditorMode.normal);
+      controller.cycleMode();
+      expect(controller.mode, EditorMode.preview);
+      controller.cycleMode();
+      expect(controller.mode, EditorMode.normal);
+    });
+
+    test('disabled initialMode forces preview without invoking onModeChanged', () {
+      final seen = <EditorMode>[];
+      final controller = EditorController(
+        vault: vault,
+        initialMode: EditorMode.markdown,
+        markdownModeEnabled: false,
+        onModeChanged: seen.add,
+      );
+      addTearDown(controller.dispose);
+      expect(controller.mode, EditorMode.preview);
+      expect(seen, isEmpty);
+    });
+
+    test('setEnabledModes forces preview when the active mode is disabled', () {
+      final seen = <EditorMode>[];
+      final controller = EditorController(
+        vault: vault,
+        initialMode: EditorMode.normal,
+        onModeChanged: seen.add,
+      );
+      addTearDown(controller.dispose);
+      expect(controller.mode, EditorMode.normal);
+
+      controller.setEnabledModes(normal: false, markdown: false);
+      expect(controller.mode, EditorMode.preview);
+      expect(seen, [EditorMode.preview]);
+      expect(controller.normalModeEnabled, isFalse);
+      expect(controller.markdownModeEnabled, isFalse);
+    });
+
+    test('setEnabledModes does not move a still-enabled active mode', () {
+      final seen = <EditorMode>[];
+      final controller = EditorController(
+        vault: vault,
+        initialMode: EditorMode.normal,
+        onModeChanged: seen.add,
+      );
+      addTearDown(controller.dispose);
+
+      controller.setEnabledModes(normal: true, markdown: false);
+      expect(controller.mode, EditorMode.normal);
+      expect(seen, isEmpty);
+    });
+
+    test('both editable modes disabled leaves preview usable', () {
+      final controller = EditorController(
+        vault: vault,
+        normalModeEnabled: false,
+        markdownModeEnabled: false,
+      );
+      addTearDown(controller.dispose);
+      expect(controller.mode, EditorMode.preview);
+
+      controller.setMode(EditorMode.normal);
+      controller.setMode(EditorMode.markdown);
+      expect(controller.mode, EditorMode.preview);
+
+      controller.cycleMode();
+      expect(controller.mode, EditorMode.preview);
+    });
+  });
 }

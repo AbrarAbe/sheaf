@@ -384,6 +384,24 @@ void main() {
         .height;
     expect(notes.dy - appearance.dy - appearanceHeight, closeTo(5, 0.01));
   });
+
+  testWidgets('normal mode enabled switch records the choice', (tester) async {
+    final controller = await pumpSettings(tester);
+    await openCategory(tester, SettingsCategory.notes);
+    await tester.ensureVisible(find.byKey(const Key('normal-mode-enabled-switch')));
+    await tester.tap(find.byKey(const Key('normal-mode-enabled-switch')));
+    await tester.pump();
+    expect(controller.normalModeEnabledCalls, [false]);
+  });
+
+  testWidgets('markdown mode enabled switch records the choice', (tester) async {
+    final controller = await pumpSettings(tester);
+    await openCategory(tester, SettingsCategory.notes);
+    await tester.ensureVisible(find.byKey(const Key('markdown-mode-enabled-switch')));
+    await tester.tap(find.byKey(const Key('markdown-mode-enabled-switch')));
+    await tester.pump();
+    expect(controller.markdownModeEnabledCalls, [false]);
+  });
 }
 
 const String _validMatugenJson = '''

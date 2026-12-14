@@ -106,6 +106,8 @@ class _ShellState extends State<Shell> {
     widget.controller.addListener(_syncSelection);
     _bindWidths(widget.paneWidths);
     _ensureEditor();
+    widget.controller.addListener(_syncEditorModes);
+    _syncEditorModes();
   }
 
   void _bindWidths(PaneWidths widths) {
@@ -122,25 +124,41 @@ class _ShellState extends State<Shell> {
 
   void _ensureEditor() {
     if (_editor == null && widget.controller.hasVault) {
+      final settings = widget.controller.settings;
       _editor = EditorController(
         vault: widget.controller.repository,
-        initialMode: widget.controller.settings.editorMode,
+        initialMode: settings.editorMode,
         onModeChanged: widget.controller.setEditorMode,
+        normalModeEnabled: settings.normalModeEnabled,
+        markdownModeEnabled: settings.markdownModeEnabled,
       );
     }
+  }
+
+  /// Pushes the persisted mode-enablement toggles into the live editor so a
+  /// settings change takes effect without a restart (v0.3.9 task 4).
+  void _syncEditorModes() {
+    final settings = widget.controller.settings;
+    _editor?.setEnabledModes(
+      normal: settings.normalModeEnabled,
+      markdown: settings.markdownModeEnabled,
+    );
   }
 
   @override
   void didUpdateWidget(Shell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_syncSelection);
+      widget.controller.removeListener(_syncSelection);
+      widget.controller.removeListener(_syncEditorModes);
       widget.controller.addListener(_syncSelection);
+      widget.controller.addListener(_syncEditorModes);
       _editor?.dispose();
       _editor = null;
       _syncedPath = null;
       _ensureEditor();
       _syncSelection();
+      _syncEditorModes();
       _bindWidths(widget.paneWidths);
     }
   }
@@ -148,6 +166,7 @@ class _ShellState extends State<Shell> {
   @override
   void dispose() {
     widget.controller.removeListener(_syncSelection);
+    widget.controller.removeListener(_syncEditorModes);
     _editor?.dispose();
     _shellFocus.dispose();
     super.dispose();
@@ -166,6 +185,10 @@ class _ShellState extends State<Shell> {
     // The note object is already parsed in memory — no disk round-trip,
     // so opening stays safe in any synchronous context.
     if (note == null) {
+      // When the previously open note (or its containing directory) was
+      // deleted externally, a normal [close] would autosave the in-memory
+      // body and recreate the deleted file. Close without flushing instead
+      // so the file stays deleted (Task 3).
       final deleted = oldPath != null && !widget.controller.fileOf(oldPath).existsSync();
       if (deleted) {
         editor.closeWithoutFlush();

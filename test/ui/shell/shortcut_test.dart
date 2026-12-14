@@ -25,6 +25,7 @@ void main() {
       FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack));
     }
   });
+
 }
 
 void _registerTests() {
@@ -314,5 +315,15 @@ void _registerTests() {
 
       expect(calls, [true, false]);
     });
+  });
+
+  testWidgets('Ctrl+Shift+M cannot enter a disabled mode (v0.3.9 Task 4)', (tester) async {
+    final (controller, _) = await pumpShell(tester);
+    await tester.runAsync(() => controller.setMarkdownModeEnabled(false));
+    await tester.pump();
+    final ctx = tester.element(find.byKey(const Key('pane-editor')));
+    Actions.invoke(ctx, const CycleEditorModeIntent());
+    await tester.pump();
+    expect(controller.settings.editorMode, EditorMode.preview);
   });
 }

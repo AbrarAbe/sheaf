@@ -1127,7 +1127,13 @@ class _EditorState extends State<_Editor> {
                               onEditingComplete: _commitTitleRename,
                             ),
                           ),
-                          ModeSwitch(mode: controller.mode, onSelected: controller.setMode),
+                          ModeSwitch(
+                            mode: controller.mode,
+                            onSelected: controller.setMode,
+                            normalEnabled: controller.normalModeEnabled,
+                            markdownEnabled: controller.markdownModeEnabled,
+                          ),
+
                         ],
                       ),
                     ),
@@ -1168,7 +1174,13 @@ class _EditorState extends State<_Editor> {
                           onEditingComplete: _commitTitleRename,
                         ),
                       ),
-                      ModeSwitch(mode: controller.mode, onSelected: controller.setMode),
+                      ModeSwitch(
+                            mode: controller.mode,
+                            onSelected: controller.setMode,
+                            normalEnabled: controller.normalModeEnabled,
+                            markdownEnabled: controller.markdownModeEnabled,
+                          ),
+
                     ],
                   ),
           ),
