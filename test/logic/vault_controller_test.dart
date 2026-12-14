@@ -578,4 +578,111 @@ void main() {
       await expectLater(controller.moveNote('ghost.md', ''), throwsStateError);
     });
   });
+
+  group('clipboard copy/paste (Task 2 — session clipboard)', () {
+    test('starts with no clipboard', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+
+      expect(controller.hasClipboard, isFalse);
+      expect(controller.clipboard, isNull);
+      expect(await controller.pasteNote(), isNull);
+    });
+
+    test('copy stages the note; repeated copy replaces it', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final first = await controller.createNote(title: 'First', body: 'one');
+      final second = await controller.createNote(title: 'Second', body: 'two');
+
+      controller.copyNote(first);
+      expect(controller.hasClipboard, isTrue);
+      expect(controller.clipboard?.path, first.path);
+
+      controller.copyNote(second); // repeated copy replaces
+      expect(controller.clipboard?.path, second.path);
+    });
+
+    test('pasteNote creates one unique copy in the selected folder scope', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final source = await controller.createNote(title: 'Clip', folder: 'work', body: 'body');
+      await controller.createFolder('archive');
+      controller.selectFolder('archive');
+      controller.copyNote(source);
+
+      final pasted = await controller.pasteNote();
+
+      expect(pasted, isNotNull);
+      expect(pasted!.path, 'archive/Clip.md');
+      expect(pasted.body, 'body');
+      // Refreshed list contains the new note in the scoped folder.
+      expect(controller.notes.map((n) => n.path), contains('archive/Clip.md'));
+    });
+
+    test('pasteNote targets the vault root when no folder is selected', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final source = await controller.createNote(title: 'Loose', folder: 'sub', body: 'x');
+      controller.copyNote(source);
+
+      final pasted = await controller.pasteNote();
+
+      expect(pasted!.path, 'Loose.md');
+      expect(controller.notes.map((n) => n.path), contains('Loose.md'));
+    });
+
+    test('pasteNote does not clear the clipboard (repeatable)', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final source = await controller.createNote(title: 'Many', folder: 'work', body: 'b');
+      controller.copyNote(source);
+
+      final first = await controller.pasteNote();
+      final second = await controller.pasteNote();
+
+      expect(first!.path, isNot(second!.path));
+      expect(controller.hasClipboard, isTrue);
+      expect(controller.clipboard?.path, source.path);
+    });
+
+    test('a pasted note is unpinned even when the source is pinned', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final source = await controller.createNote(title: 'PinnedClip', body: 'b');
+      await controller.togglePin(source.path);
+      controller.copyNote(source);
+
+      final pasted = await controller.pasteNote();
+
+      expect(controller.isPinned(source.path), isTrue);
+      expect(controller.isPinned(pasted!.path), isFalse);
+    });
+
+    test('clearClipboard empties the staged note', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final note = await controller.createNote(title: 'C', body: 'b');
+      controller.copyNote(note);
+
+      controller.clearClipboard();
+
+      expect(controller.hasClipboard, isFalse);
+    });
+  });
+
 }

@@ -151,10 +151,7 @@ void main() {
       expect(vault.fileOf(dup.path).existsSync(), isTrue);
       expect(vault.fileOf(source.path).existsSync(), isTrue);
       // Body matches byte-for-byte and string-for-string.
-      expect(
-        vault.fileOf(dup.path).readAsBytesSync(),
-        vault.fileOf(source.path).readAsBytesSync(),
-      );
+      expect(vault.fileOf(dup.path).readAsBytesSync(), vault.fileOf(source.path).readAsBytesSync());
       expect(dup.body, body);
       expect((await vault.readNote(source.path)).body, body);
     });
@@ -370,6 +367,106 @@ void main() {
 
       final names = (await vault.listNotes()).map((n) => n.fileName).toSet();
       expect(names.any((f) => f.contains('meta')), isFalse);
+    });
+  });
+
+  group('pasteNote (Task 2 — session clipboard)', () {
+    test('writes a unique copy into the dest folder and preserves body/title', () async {
+      const body = '# Draft\n\nPasted **body** here.\n';
+      final source = await vault.createNote(title: 'Draft', folder: 'work', body: body);
+
+      final pasted = await vault.pasteNote(source, destFolder: 'archive');
+
+      expect(pasted.path, 'archive/Draft.md');
+      expect(pasted.body, body);
+      expect(pasted.title, 'Draft');
+      expect(vault.fileOf(pasted.path).existsSync(), isTrue);
+      // The source is left untouched.
+      expect(vault.fileOf(source.path).readAsStringSync(), body);
+    });
+
+    test('pastes into vault root when destFolder is empty', () async {
+      final source = await vault.createNote(title: 'Loose', folder: 'sub', body: 'loose body');
+
+      final pasted = await vault.pasteNote(source, destFolder: '');
+
+      expect(pasted.path, 'Loose.md');
+      expect(vault.fileOf('Loose.md').existsSync(), isTrue);
+      expect(pasted.body, 'loose body');
+      expect(vault.fileOf(source.path).existsSync(), isTrue);
+    });
+
+    test('dedupes names when a same-named note already exists in dest', () async {
+      await vault.createNote(title: 'Plan', folder: 'dest', body: 'existing');
+      final source = await vault.createNote(title: 'Plan', body: 'copy me');
+
+      final pasted = await vault.pasteNote(source, destFolder: 'dest');
+
+      expect(pasted.path, 'dest/Plan-2.md');
+      expect(pasted.body, 'copy me');
+      expect((await vault.readNote('dest/Plan.md')).body, 'existing');
+    });
+
+    test('never copies pin state from the source', () async {
+      final source = await vault.createNote(title: 'Pinned', body: 'body');
+      await vault.setPinned(source.path, true);
+
+      final pasted = await vault.pasteNote(source, destFolder: '');
+
+      final pins = await vault.pinnedPaths();
+      expect(pins, {source.path});
+      expect(pins.contains(pasted.path), isFalse);
+    });
+  });
+
+  group('moveNote (Task 2)', () {
+    test('relocates the file and preserves body and pin', () async {
+      final source = await vault.createNote(title: 'Doc', folder: 'src', body: '# Doc\ncontent');
+      await vault.setPinned(source.path, true);
+
+      final newPath = await vault.moveNote(source.path, 'dst');
+
+      expect(newPath, 'dst/Doc.md');
+      expect(vault.fileOf('src/Doc.md').existsSync(), isFalse);
+      expect(vault.fileOf('dst/Doc.md').existsSync(), isTrue);
+      expect((await vault.readNote(newPath)).body, contains('content'));
+      // The pin record follows the file.
+      expect(await vault.pinnedPaths(), {newPath});
+    });
+
+    test('moves to vault root when destFolder is empty', () async {
+      final source = await vault.createNote(title: 'Rooty', folder: 'sub', body: 'x');
+
+      final newPath = await vault.moveNote(source.path, '');
+
+      expect(newPath, 'Rooty.md');
+      expect(vault.fileOf('sub/Rooty.md').existsSync(), isFalse);
+      expect(vault.fileOf('Rooty.md').existsSync(), isTrue);
+    });
+
+    test('never overwrites a same-named file in the destination', () async {
+      await vault.createNote(title: 'Doc', folder: 'dst', body: 'existing');
+      final source = await vault.createNote(title: 'Doc', folder: 'src', body: 'moving');
+
+      final newPath = await vault.moveNote(source.path, 'dst');
+
+      expect(newPath, 'dst/Doc-2.md');
+      expect((await vault.readNote('dst/Doc.md')).body, 'existing');
+      expect((await vault.readNote('dst/Doc-2.md')).body, 'moving');
+    });
+
+    test('same-directory move is a no-op returning the same path', () async {
+      final source = await vault.createNote(title: 'Stay', folder: 'here', body: 'x');
+
+      final newPath = await vault.moveNote(source.path, 'here');
+
+      expect(newPath, source.path);
+      expect(vault.fileOf(source.path).existsSync(), isTrue);
+      expect(vault.fileOf('here/Stay-2.md').existsSync(), isFalse);
+    });
+
+    test('throws when the source does not exist', () async {
+      await expectLater(vault.moveNote('ghost.md', ''), throwsA(isA<FileSystemException>()));
     });
   });
 }

@@ -6,9 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/data/vault_repository.dart';
 import 'package:sheaf/logic/vault_controller.dart';
 import 'package:sheaf/models/note.dart';
+import 'package:sheaf/ui/common/corner_toast.dart';
 import 'package:sheaf/ui/note_list/list_pane.dart';
 
+import '../../helpers/spy_vault_controller.dart';
 import '../../helpers/test_vault.dart';
+
+Note _note(String title) =>
+    Note(path: '$title.md', title: title, body: '$title body', updatedAt: null);
 
 void main() {
   late Directory tempDir;
@@ -17,6 +22,7 @@ void main() {
     tempDir = await Directory.systemTemp.createTemp('sheaf_list_test');
   });
 
+  tearDown(CornerToast.reset);
   tearDown(() async => tempDir.delete(recursive: true));
 
   Future<VaultController> pumpList(
@@ -314,6 +320,49 @@ void main() {
         matching: find.byType(MouseRegion),
       );
       expect(tester.widget<MouseRegion>(region).cursor, SystemMouseCursors.click);
+    });
+  });
+
+  group('session clipboard paste (Task 2)', () {
+    testWidgets('scaffold menu shows Paste after a copy and creates a unique note', (tester) async {
+      // The spy records mutations without touching disk, so the FakeAsync
+      // zone never blocks on real IO — the same pattern note_row_test uses.
+      final controller = SpyVaultController('${tempDir.path}/settings.json');
+      addTearDown(controller.dispose);
+      controller.fakeNotes = [_note('Source')];
+      for (final n in controller.fakeNotes) {
+        controller.fileOf(n.path).createSync(recursive: true);
+        controller.fileOf(n.path).writeAsStringSync(n.body);
+      }
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ListPane(controller: controller)),
+        ),
+      );
+      await tester.pump();
+
+      // Stage a copy in the session clipboard (no system clipboard involved).
+      controller.copyNote(controller.notes.single);
+      await tester.pump();
+      expect(controller.hasClipboard, isTrue);
+
+      // Open the scaffold menu by secondary-clicking the empty list background.
+      await tester.tapAt(const Offset(200, 500), buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+
+      // Paste is offered (enabled because a copy is staged).
+      expect(find.text('Paste'), findsOneWidget);
+
+      // Paste reads the staged copy and appends one unique note — no disk IO.
+      await tester.tap(find.text('Paste'));
+      await tester.pumpAndSettle();
+
+      // A uniquely named copy now exists alongside the source, unpinned.
+      expect(controller.pasted, ['Source.md']);
+      expect(controller.notes.map((n) => n.path), containsAll(['Source.md', 'Source-2.md']));
+      expect(controller.isPinned('Source-2.md'), isFalse);
+      expect(find.text('Pasted "Source"'), findsOneWidget);
     });
   });
 }

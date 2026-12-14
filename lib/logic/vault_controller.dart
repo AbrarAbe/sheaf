@@ -37,6 +37,16 @@ class VaultController extends ChangeNotifier {
   Note? selectedNote;
   String? get selectedNotePath => selectedNote?.path;
 
+  /// Session-scoped in-memory clipboard for file-manager-style Copy/Paste.
+  /// Not persisted, never touches the system clipboard, and does not carry
+  /// pin state — a pasted note always starts unpinned.
+  Note? _clipboard;
+
+  /// The staged copy, or null when the clipboard is empty.
+  Note? get clipboard => _clipboard;
+  bool get hasClipboard => _clipboard != null;
+
+
   AppSettings get settings => _settings;
   List<Note> get notes => List.unmodifiable(_notes);
   List<FolderNode> get folders => List.unmodifiable(_folders);
@@ -275,6 +285,46 @@ class VaultController extends ChangeNotifier {
     final duplicate = await _requireVault().duplicateNote(relPath);
     await refresh();
     return duplicate;
+  }
+
+  /// Stages [note] in the session-scoped clipboard. A repeated copy replaces
+  /// the previously staged note. Does not touch the system clipboard or any
+  /// pin state.
+  void copyNote(Note note) {
+    _clipboard = note;
+    notifyListeners();
+  }
+
+  /// Clears the staged copy. No-op when the clipboard is already empty.
+  void clearClipboard() {
+    if (_clipboard == null) return;
+    _clipboard = null;
+    notifyListeners();
+  }
+
+  /// Pastes the staged copy into the current folder scope (or vault root when
+  /// unscoped), creating exactly one uniquely named note. The clipboard is
+  /// NOT cleared — repeated pastes make further unique copies. Returns the
+  /// new note, or null when nothing is staged. The paste is always unpinned.
+  Future<Note?> pasteNote() async {
+    final staged = _clipboard;
+    if (staged == null) return null;
+    final dest = selectedFolder ?? '';
+    final pasted = await _requireVault().pasteNote(staged, destFolder: dest);
+    await refresh();
+    return pasted;
+  }
+
+  /// Moves [relPath] into [destFolder], preserving body and pin, then refreshes.
+  /// If the moved note is the current selection, the editor is retargeted to
+  /// the new path. Returns the new vault-relative path.
+  Future<String> moveNote(String relPath, String destFolder) async {
+    final newPath = await _requireVault().moveNote(relPath, destFolder);
+    if (selectedNote?.path == relPath) {
+      selectedNote = await _requireVault().readNote(newPath);
+    }
+    await refresh();
+    return newPath;
   }
 
   Future<void> createFolder(String name) async {

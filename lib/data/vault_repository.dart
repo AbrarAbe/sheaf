@@ -172,6 +172,46 @@ class VaultRepository {
     return newRel;
   }
 
+  /// Writes a copy of [source] (a staged in-memory note) into [destFolder]
+  /// ('' = vault root) as a uniquely named new file. Pin state is NOT copied.
+  Future<Note> pasteNote(Note source, {required String destFolder}) async {
+    final dest = _normalizeFolder(destFolder) ?? '';
+    final folderPrefix = dest.isEmpty ? '' : '$dest/';
+    final base = slugify(source.title.isEmpty ? 'Untitled' : source.title);
+    final targetRel = await _uniqueNotePath(folderPrefix, base);
+    final target = fileOf(targetRel);
+    await target.parent.create(recursive: true);
+    await target.writeAsString(source.body, flush: true);
+    return _noteFrom(targetRel, target);
+  }
+
+  /// Moves [relPath] into [destFolder], preserving body and pin, never
+  /// overwriting a same-named file (the `name-2.md`, `name-3.md`, … convention).
+  /// Moving within the same directory is a no-op returning the same path.
+  /// Returns the new vault-relative path.
+  Future<String> moveNote(String relPath, String destFolder) async {
+    final sourcePath = _normalizeRel(relPath);
+    final source = fileOf(sourcePath);
+    if (!source.existsSync()) {
+      throw FileSystemException('Source note not found', source.path);
+    }
+    final dest = _normalizeFolder(destFolder) ?? '';
+    final sourceDir = p.dirname(sourcePath);
+    if ((sourceDir == '.' ? '' : sourceDir) == dest) return sourcePath; // no-op
+    final base = p.basenameWithoutExtension(sourcePath);
+    final folderPrefix = dest.isEmpty ? '' : '$dest/';
+    final targetRel = await _uniqueNotePath(folderPrefix, base);
+    final target = fileOf(targetRel);
+    await target.parent.create(recursive: true); // dest folder may not exist yet
+    await source.rename(target.path);
+    final pins = await pinnedPaths();
+    if (pins.remove(sourcePath)) {
+      pins.add(targetRel);
+      await _savePins(pins);
+    }
+    return targetRel;
+  }
+
   Future<void> trashNote(String relPath) async {
     await _trashItem(fileOf(relPath).path);
     // A deleted note carries no pin into the trash (spec story 13).

@@ -235,6 +235,70 @@ class SpyVaultController extends VaultController {
     return result;
   }
 
+  /// Records every [copyNote] call so widget tests can observe it.
+  final copied = <String>[];
+
+  /// Records every [pasteNote] call (the staged source's path).
+  final pasted = <String>[];
+
+  /// Records every [moveNote] call.
+  final moved = <({String path, String destFolder})>[];
+
+  /// When set, [pasteNote] returns this note instead of fabricating one.
+  Note? pasteResult;
+
+  @override
+  void copyNote(Note note) {
+    copied.add(note.path);
+    super.copyNote(note);
+  }
+
+  @override
+  Future<Note?> pasteNote() async {
+    final staged = clipboard;
+    if (staged == null) return null;
+    pasted.add(staged.path);
+    final result = pasteResult ?? _fabricatePaste(staged);
+    fakeNotes = [...fakeNotes, result];
+    return result;
+  }
+
+  @override
+  Future<String> moveNote(String relPath, String destFolder) async {
+    moved.add((path: relPath, destFolder: destFolder));
+    Note? source;
+    for (final n in fakeNotes) {
+      if (n.path == relPath) source = n;
+    }
+    final prefix = destFolder.isEmpty ? '' : '$destFolder/';
+    final candidate = '$prefix${relPath.split('/').last}';
+    final movedNote = Note(
+      path: candidate,
+      title: source?.title ?? candidate,
+      body: source?.body ?? '',
+    );
+    fakeNotes = [
+      for (final n in fakeNotes)
+        if (n.path != relPath) n,
+      movedNote,
+    ];
+    return candidate;
+  }
+
+  /// Builds the note the real repository would produce on paste, based on the
+  /// staged source and the current [fakeNotes].
+  Note _fabricatePaste(Note source) {
+    final dest = selectedFolder ?? '';
+    final prefix = dest.isEmpty ? '' : '$dest/';
+    final base = source.title.isEmpty ? 'Untitled' : source.title;
+    var n = 2;
+    var candidate = '$prefix$base.md';
+    while (fakeNotes.any((note) => note.path == candidate)) {
+      candidate = '$prefix$base-${n++}.md';
+    }
+    return Note(path: candidate, title: source.title, body: source.body);
+  }
+
   /// Builds the sibling the real repository would produce, based on the source
   /// already in [fakeNotes] (falling back to an empty body when absent).
   Note _fabricateDuplicate(String relPath) {

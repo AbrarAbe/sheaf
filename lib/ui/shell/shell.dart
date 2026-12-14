@@ -439,6 +439,20 @@ class _ShellState extends State<Shell> {
     );
   }
 
+  /// File-manager Move: flushes the editor's current note (if it is the one
+  /// being moved) BEFORE the repository move, then moves and re-syncs the
+  /// selection to the new path. Flushing first is critical — otherwise a
+  /// pending autosave would write to the old path after the move and
+  /// recreate the original file.
+  Future<void> _moveNote(String relPath, String destFolder) async {
+    final editor = _editor;
+    final note = widget.controller.selectedNote;
+    if (editor != null && note != null && note.path == relPath) {
+      await editor.flush();
+    }
+    await widget.controller.moveNote(relPath, destFolder);
+  }
+
   /// Settings-derived type controls handed down to the editor (story 16).
   Widget _editorPane({Key? key, bool focusMode = false}) {
     final s = widget.controller.settings;
@@ -458,7 +472,7 @@ class _ShellState extends State<Shell> {
         SizedBox(
           key: const Key('pane-list'),
           width: widths.list,
-          child: ListPane(controller: controller, onCreateNote: _createNote),
+          child: ListPane(controller: controller, onCreateNote: _createNote, onMoveNote: _moveNote),
         ),
         DragDivider(onDrag: (dx) => widths.list += dx, isEnd: true),
         Expanded(key: const Key('pane-editor'), child: _editorPane()),

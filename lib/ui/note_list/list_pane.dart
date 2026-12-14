@@ -11,6 +11,7 @@ import '../common/widgets/hover_scrollbar.dart';
 import '../common/widgets/loading_overlay.dart';
 import '../dialogs/confirm_delete.dart';
 import '../dialogs/note_info.dart';
+import '../dialogs/widgets/folder_picker.dart';
 import 'widgets/empty_state.dart';
 import 'widgets/note_row.dart';
 import 'widgets/scope_chip.dart';
@@ -19,12 +20,19 @@ import 'widgets/scope_chip.dart';
 /// navigation (arrows move selection, Enter opens, Esc dismisses, Ctrl+F
 /// focuses the filter).
 class ListPane extends StatefulWidget {
-  const ListPane({super.key, required this.controller, this.onCreateNote});
+  const ListPane({super.key, required this.controller, this.onCreateNote, this.onMoveNote});
 
   final VaultController controller;
 
   /// Hook for the compose action; wired to the shared shell handler.
   final Future<Note?> Function()? onCreateNote;
+
+  /// Flush-aware move handler wired by the shell. The shell flushes the
+  /// editor's current note (if it is the one being moved) BEFORE the
+  /// repository move, so a pending autosave can never recreate the old path.
+  /// When null, ListPane falls back to [VaultController.moveNote] directly
+  /// (standalone panes with no open editor).
+  final Future<void> Function(String relPath, String destFolder)? onMoveNote;
 
   @override
   State<ListPane> createState() => _ListPaneState();
@@ -77,15 +85,50 @@ class _ListPaneState extends State<ListPane> {
 
   /// Creates a sibling copy of [note] and confirms the result with a toast.
   Future<void> _onDuplicate(Note note) async {
-    final duplicate = await showLoadingOverlay(
-      context,
-      widget.controller.duplicateNote(note.path),
-    );
+    final duplicate = await showLoadingOverlay(context, widget.controller.duplicateNote(note.path));
     if (!mounted) return;
     CornerToast.show(
       context,
       message: 'Duplicated "${duplicate.title}"',
       icon: Icons.copy_all_outlined,
+    );
+  }
+
+  /// Stages [note] in the session clipboard (file-manager Copy).
+  void _onCopy(Note note) {
+    widget.controller.copyNote(note);
+    CornerToast.show(context, message: 'Copied "${note.title}"', icon: Icons.content_copy_outlined);
+  }
+
+  /// Shows the folder picker and moves [note] into the chosen folder.
+  Future<void> _onMove(Note note) async {
+    final folder = await showFolderPicker(
+      context,
+      title: 'Move to folder',
+      folders: widget.controller.folders,
+      initial: widget.controller.selectedFolder,
+    );
+    if (folder == null || !mounted) return;
+    final move =
+        widget.onMoveNote ??
+        (relPath, destFolder) => widget.controller.moveNote(relPath, destFolder);
+    await showLoadingOverlay(context, move(note.path, folder));
+    if (!mounted) return;
+    CornerToast.show(
+      context,
+      message: 'Moved "${note.title}"',
+      icon: Icons.drive_file_move_outlined,
+    );
+  }
+
+  /// Pastes the staged clipboard note into the current folder scope.
+  Future<void> _onPaste() async {
+    final pasted = await showLoadingOverlay(context, widget.controller.pasteNote());
+    if (!mounted || pasted == null) return;
+    CornerToast.show(
+      context,
+      message: 'Pasted "${pasted.title}"',
+      icon: Icons.content_paste_outlined,
     );
   }
 
@@ -128,8 +171,18 @@ class _ListPaneState extends State<ListPane> {
     );
   }
 
-  ContextMenu<Object?> get _scaffoldMenu =>
-      quireMenu([menuItem('New note', value: 'new-note', icon: Icons.note_add_outlined)]);
+  ContextMenu<Object?> get _scaffoldMenu {
+    final controller = widget.controller;
+    return quireMenu([
+      menuItem('New note', value: 'new-note', icon: Icons.note_add_outlined),
+      menuItem(
+        'Paste',
+        value: 'paste',
+        icon: Icons.content_paste_outlined,
+        enabled: controller.hasClipboard,
+      ),
+    ]);
+  }
 
   /// Arrow-key navigation over the visible list; clamps at both ends.
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
@@ -173,48 +226,54 @@ class _ListPaneState extends State<ListPane> {
       focusNode: _listFocus,
       autofocus: true,
       onKeyEvent: _onKeyEvent,
-      child: QuireContextMenuRegion(
-        menu: _scaffoldMenu,
-        onItemSelected: (value) {
-          if (value == 'new-note') widget.onCreateNote?.call();
-        },
-        child: Container(
-          color: theme.colorScheme.surface,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Toolbar: scope chips + New note (feedback F13 — vault-wide
-              // search moved to the Ctrl+K palette).
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ListenableBuilder(
-                        listenable: widget.controller,
-                        builder: (context, _) => _scopeChips(theme),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton.icon(
-                      onPressed: widget.onCreateNote == null ? null : () => widget.onCreateNote!(),
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('New note'),
-                      style: FilledButton.styleFrom(
-                        enabledMouseCursor: SystemMouseCursors.click,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        textStyle: GoogleFonts.hankenGrotesk(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+      child: ListenableBuilder(
+        listenable: widget.controller,
+        builder: (context, _) => QuireContextMenuRegion(
+          menu: _scaffoldMenu,
+          onItemSelected: (value) {
+            if (value == 'new-note') widget.onCreateNote?.call();
+            if (value == 'paste') _onPaste();
+          },
+          child: Container(
+            color: theme.colorScheme.surface,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Toolbar: scope chips + New note (feedback F13 — vault-wide
+                // search moved to the Ctrl+K palette).
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ListenableBuilder(
+                          listenable: widget.controller,
+                          builder: (context, _) => _scopeChips(theme),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      FilledButton.icon(
+                        onPressed: widget.onCreateNote == null
+                            ? null
+                            : () => widget.onCreateNote!(),
+                        icon: const Icon(Icons.edit_outlined, size: 16),
+                        label: const Text('New note'),
+                        style: FilledButton.styleFrom(
+                          enabledMouseCursor: SystemMouseCursors.click,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          textStyle: GoogleFonts.hankenGrotesk(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Divider(height: 1, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
-              Expanded(child: _buildList(theme)),
-            ],
+                Divider(height: 1, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+                Expanded(child: _buildList(theme)),
+              ],
+            ),
           ),
         ),
       ),
@@ -394,6 +453,8 @@ class _ListPaneState extends State<ListPane> {
       onTrash: () => _onTrash(note),
       onDelete: () => _onDelete(note),
       onDuplicate: () => _onDuplicate(note),
+      onCopy: () => _onCopy(note),
+      onMove: () => _onMove(note),
       onCopyPath: () => _onCopyPath(note),
       onInfoTap: () => _showNoteInfo(note),
       showDirectory: controller.selectedFolder == null && controller.selectedTag == null,
