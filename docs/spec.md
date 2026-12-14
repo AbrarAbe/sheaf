@@ -5,7 +5,7 @@ Milestone history: v0.1 ("the desk") shipped as `v0.1.0`; v0.2
 ("paper cuts") shipped; v0.3.2 ("no surprises") shipped; v0.3.3
 ("type-first") shipped; v0.3.4 ("sticky state") shipped; v0.3.5
 ("steady") shipped; v0.3.6 ("deliberate") shipped; v0.3.7 ("tactile")
-shipped; v0.3.8 ("explicit") shipped. This revision records the v0.3.8
+shipped; v0.3.8 ("explicit") shipped. This revision records the v0.3.9
 behaviors and keeps the deferred items still open.
 
 ## Objective
@@ -420,6 +420,36 @@ Fonts as offline assets; local font loading (removed).
     Matugen is selected; built-in worlds retain all three modes. The Settings
     dialog uses a larger responsive surface of up to approximately `860×520`
     in wide mode and `680×460` in narrow mode, clamped to the viewport.
+
+## User stories — v0.3.9 "clear"
+
+77. **Centered preview task checkbox** — a task-list checkbox in Preview is
+    visually centered in its marker column and aligned with the first line of
+    its item text. The fix remains local to the preview renderer and does not
+    change Markdown source or editor-mode checkboxes.
+78. **File-manager-style note operations** — a note can be copied into an
+    in-memory note clipboard, pasted as a new note into the current or chosen
+    directory, and moved to another directory. Paste preserves the source body
+    but not pin state; move preserves the note content and pin state. These are
+    vault-note operations, distinct from copying text or a filesystem path.
+79. **Deleted notes cannot remain open** — when the open note, or a directory
+    containing it, is deleted from the vault, the editor refreshes the vault,
+    clears the stale selection, closes the editor, and does not autosave the
+    deleted file back to disk.
+80. **Editor modes can be disabled independently** — Settings can disable
+    Normal mode, Markdown mode, or both. Disabled modes are absent from the
+    editor mode switch and from mode cycling. Preview remains available, and
+    disabling the active mode moves the editor to the next enabled mode.
+81. **Preview tags can be hidden** — Settings can hide inline `#tags` from
+    rendered Preview content without changing the note source or the editor's
+    tag chip bar. Code spans and fenced code retain their literal tag text.
+82. **Find starts from the current selection** — opening Find with a selected
+    word selects and highlights that occurrence as the current match. Opening
+    Find without a selection highlights the first match. Query changes and
+    `Enter`/`Shift+Enter` traversal continue from the current match.
+83. **List continuation reveals the new line immediately** — pressing Enter at
+    the end of a list item scrolls far enough to show the newly continued list
+    line before the next character is typed.
 
 ## Assumptions
 
