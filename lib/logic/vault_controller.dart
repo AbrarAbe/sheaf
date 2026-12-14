@@ -130,7 +130,12 @@ class VaultController extends ChangeNotifier {
   }
 
   Future<void> setTheme(ThemeSetting theme) async {
-    _settings = _settings.copyWith(theme: theme);
+    // Matugen provides one wallpaper-derived palette for both appearances;
+    // forcing light or dark would pair mismatched scheme halves. Keep it on
+    // System until a built-in world is selected.
+    final resolved = _settings.themeWorld == 'matugen' ? ThemeSetting.system : theme;
+    if (resolved == _settings.theme) return;
+    _settings = _settings.copyWith(theme: resolved);
     await _settingsRepo.save(_settings);
     notifyListeners();
   }
@@ -158,7 +163,10 @@ class VaultController extends ChangeNotifier {
   /// tolerated at read time — resolution falls back to Quire.
   Future<void> setThemeWorld(String id) async {
     if (id == _settings.themeWorld) return;
-    _settings = _settings.copyWith(themeWorld: id);
+    _settings = _settings.copyWith(
+      themeWorld: id,
+      theme: id == 'matugen' ? ThemeSetting.system : _settings.theme,
+    );
     await _settingsRepo.save(_settings);
     notifyListeners();
   }
@@ -261,6 +269,14 @@ class VaultController extends ChangeNotifier {
     await refresh();
   }
 
+  /// Creates a sibling copy of [relPath], refreshes the vault, and returns
+  /// the duplicate. The duplicate starts unpinned.
+  Future<Note> duplicateNote(String relPath) async {
+    final duplicate = await _requireVault().duplicateNote(relPath);
+    await refresh();
+    return duplicate;
+  }
+
   Future<void> createFolder(String name) async {
     final base = selectedFolder;
     final rel = base == null || base.isEmpty ? name : '$base/$name';
@@ -287,6 +303,16 @@ class VaultController extends ChangeNotifier {
 
   Future<void> deleteFolder(String relPath) async {
     await _requireVault().deleteFolder(relPath);
+    if (selectedFolder == relPath || selectedFolder?.startsWith('$relPath/') == true) {
+      selectedFolder = null;
+    }
+    await refresh();
+  }
+
+  /// Permanently deletes [relPath] and its contents without creating a
+  /// recoverable trash entry.
+  Future<void> deleteFolderForever(String relPath) async {
+    await _requireVault().deleteFolderForever(relPath);
     if (selectedFolder == relPath || selectedFolder?.startsWith('$relPath/') == true) {
       selectedFolder = null;
     }

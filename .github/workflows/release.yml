@@ -77,7 +77,7 @@ jobs:
               id: notes
               uses: orhun/git-cliff-action@v4
               with:
-                  args: --latest --strip header
+                  args: --current --strip header
 
             - name: Publish GitHub Release
               uses: softprops/action-gh-release@v2

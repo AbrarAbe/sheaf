@@ -15,6 +15,8 @@ class NoteRow extends StatefulWidget {
     required this.onTap,
     required this.onTrash,
     required this.onDelete,
+    required this.onDuplicate,
+    required this.onCopyPath,
     required this.onTogglePin,
     required this.pinned,
     required this.onInfoTap,
@@ -27,6 +29,8 @@ class NoteRow extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback onTrash;
   final VoidCallback onDelete;
+  final VoidCallback onDuplicate;
+  final VoidCallback onCopyPath;
   final VoidCallback onTogglePin;
   final VoidCallback? onInfoTap;
   final bool showDirectory;
@@ -45,6 +49,8 @@ class _NoteRowState extends State<NoteRow> {
       value: 'pin',
       icon: widget.pinned ? Icons.push_pin : Icons.push_pin_outlined,
     ),
+    menuItem('Duplicate', value: 'duplicate', icon: Icons.copy_all_outlined),
+    menuItem('Copy path', value: 'copy-path', icon: Icons.content_copy_outlined),
     menuDivider,
     menuItem('Trash', value: 'trash', icon: Icons.delete_outline, shortcut: deleteActivator),
     menuItem('Delete', value: 'delete', icon: Icons.delete_forever_outlined, destructive: true),
@@ -63,6 +69,8 @@ class _NoteRowState extends State<NoteRow> {
       onItemSelected: (value) {
         if (value == 'open') widget.onTap();
         if (value == 'pin') widget.onTogglePin();
+        if (value == 'duplicate') widget.onDuplicate();
+        if (value == 'copy-path') widget.onCopyPath();
         if (value == 'trash') widget.onTrash();
         if (value == 'delete') widget.onDelete();
         if (value == 'info') widget.onInfoTap?.call();

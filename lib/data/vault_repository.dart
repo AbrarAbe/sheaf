@@ -134,6 +134,22 @@ class VaultRepository {
     await file.writeAsString(body);
   }
 
+  /// Creates a sibling copy of [relPath] in the same directory. The copy has
+  /// identical body bytes and follows the existing `name-2.md`, `name-3.md`,
+  /// … uniqueness convention. Pin state is intentionally not copied.
+  Future<Note> duplicateNote(String relPath) async {
+    final sourcePath = _normalizeRel(relPath);
+    final source = fileOf(sourcePath);
+    final body = await source.readAsString();
+    final directory = p.dirname(sourcePath);
+    final folderPrefix = directory == '.' ? '' : '$directory/';
+    final base = p.basenameWithoutExtension(sourcePath);
+    final duplicatePath = await _uniqueNotePath(folderPrefix, base);
+    final duplicate = fileOf(duplicatePath);
+    await duplicate.writeAsString(body, flush: true);
+    return _noteFrom(duplicatePath, duplicate);
+  }
+
   /// Renames a note by moving its file; returns the new vault-relative path.
   Future<String> renameNote(String relPath, String newTitle) async {
     final oldFile = fileOf(relPath);
@@ -231,6 +247,26 @@ class VaultRepository {
 
   Future<void> deleteFolder(String relPath) =>
       _trashItem(Directory(p.join(root.path, _normalizeRel(relPath))).path);
+
+  /// Permanently deletes [relPath] and everything beneath it without creating
+  /// a trash entry. Pin records for notes inside the deleted directory are
+  /// removed as well so the metadata cannot outlive the files it references.
+  Future<void> deleteFolderForever(String relPath) async {
+    final rel = _normalizeRel(relPath);
+    final directory = Directory(p.join(root.path, rel));
+    if (directory.existsSync()) {
+      await directory.delete(recursive: true);
+    }
+
+    final pins = await pinnedPaths();
+    final remaining = {
+      for (final pin in pins)
+        if (pin != rel && !pin.startsWith('$rel/')) pin,
+    };
+    if (remaining.length != pins.length) {
+      await _savePins(remaining);
+    }
+  }
 
   /// Immediate children folders of [folder] ('' = root), sorted by name.
   Future<List<FolderNode>> folderTree() async {

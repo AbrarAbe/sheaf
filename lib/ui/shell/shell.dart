@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 import 'package:window_manager/window_manager.dart';
 
 import '../../logic/editor_controller.dart';
+import '../../logic/matugen_theme_service.dart';
 import '../../logic/vault_controller.dart';
 import '../../logic/zoom.dart';
 import '../../models/note.dart';
@@ -41,6 +42,7 @@ class Shell extends StatefulWidget {
     Future<bool> Function()? isOsFullscreen,
     Future<void> Function(bool full)? setOsFullscreen,
     this._windowControls,
+    this.matugenTheme,
   }) : paneWidths = paneWidths ?? _default,
        showNewNoteDialog = showNewNoteDialog ?? new_note_dialog.showNewNoteDialog,
        pickNotePath = pickNotePath ?? WelcomeScreen.defaultPickNotePath,
@@ -74,6 +76,9 @@ class Shell extends StatefulWidget {
   /// Native-chrome seam for the traffic-light dots (feedback F15).
   /// Defaults to the real window manager; tests inject a recorder.
   final WindowControls? _windowControls;
+
+  /// Optional live Matugen palette source used by the Appearance settings.
+  final MatugenThemeService? matugenTheme;
 
   static final PaneWidths _default = PaneWidths();
 
@@ -220,7 +225,11 @@ class _ShellState extends State<Shell> {
                             controller: controller,
                             width: widths.sidebar,
                             onTrashTapped: () => showTrashDialog(context, controller),
-                            onSettingsTapped: () => showSettingsDialog(context, controller),
+                            onSettingsTapped: () => showSettingsDialog(
+                              context,
+                              controller,
+                              matugenTheme: widget.matugenTheme,
+                            ),
                             onCreateNote: _createNote,
                           ),
                           DragDivider(onDrag: (dx) => widths.sidebar += dx),
@@ -274,7 +283,11 @@ class _ShellState extends State<Shell> {
                             PaneWidths.sidebarMax,
                           ),
                           onTrashTapped: () => showTrashDialog(context, controller),
-                          onSettingsTapped: () => showSettingsDialog(context, controller),
+                          onSettingsTapped: () => showSettingsDialog(
+                            context,
+                            controller,
+                            matugenTheme: widget.matugenTheme,
+                          ),
                           onCreateNote: _createNote,
                         ),
                       ],

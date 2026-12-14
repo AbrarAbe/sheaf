@@ -7,6 +7,7 @@ import 'package:window_manager/window_manager.dart';
 import 'app.dart';
 import 'data/settings_repository.dart';
 import 'data/vault_repository.dart';
+import 'logic/matugen_theme_service.dart';
 import 'logic/vault_controller.dart';
 
 Future<void> main() async {
@@ -23,5 +24,8 @@ Future<void> main() async {
   );
   await controller.initialize();
 
-  runApp(SheafApp(controller: controller));
+  final matugenTheme = MatugenThemeService();
+  await matugenTheme.initialize();
+
+  runApp(SheafApp(controller: controller, matugenTheme: matugenTheme));
 }
