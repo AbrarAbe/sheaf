@@ -26,7 +26,23 @@ void main() {
       final scheme = buildQuireLight().colorScheme;
       expect(scheme.secondaryContainer, const Color(0xFF2F4BD7).withValues(alpha: 0.10));
     });
-  });
+
+    test('maps Quire tokens to roles per theming.md', () {
+      final scheme = buildQuireLight().colorScheme;
+      expect(scheme.surface, const Color(0xFFF3F4F7)); // surface.canvas
+      expect(scheme.surfaceContainerLowest, const Color(0xFFFFFFFF)); // card
+      expect(scheme.surfaceContainerHigh, const Color(0xFFEAEDF1)); // raised
+      expect(scheme.surfaceContainerHighest, const Color(0xFFE4E8EF)); // inset
+      expect(scheme.onSurface, const Color(0xFF191C24)); // text.primary
+      expect(
+        scheme.onSurfaceVariant,
+        const Color(0xFF565D6E),
+      ); // text.secondary
+      expect(scheme.outlineVariant, const Color(0xFFD8DDE6)); // line.hairline
+      expect(scheme.primary, const Color(0xFF2F4BD7)); // accent.ink
+      expect(scheme.onPrimary, const Color(0xFFFFFFFF)); // accent.onInk
+      expect(scheme.error, const Color(0xFFB02A30)); // hl.alert fg
+    });  });
 
   group('Lamplight (dark) ColorScheme mapping', () {
     test('maps Quire tokens to roles per theming.md', () {
@@ -48,6 +64,19 @@ void main() {
       expect(scheme.secondaryContainer, const Color(0xFF93A8F0).withValues(alpha: 0.16));
     });
 
+    test('maps Quire tokens to roles per theming.md', () {
+      final scheme = buildQuireDark().colorScheme;
+      expect(scheme.surface, const Color(0xFF131110));
+      expect(scheme.surfaceContainerLowest, const Color(0xFF1D1B17)); // card
+      expect(scheme.surfaceContainerHigh, const Color(0xFF26231D)); // raised
+      expect(scheme.surfaceContainerLow, const Color(0xFF0E0D0C)); // inset
+      expect(scheme.onSurface, const Color(0xFFECE7DC)); // warm paper-white
+      expect(scheme.onSurfaceVariant, const Color(0xFFA69F8F));
+      expect(scheme.outlineVariant, const Color(0xFF33302A));
+      expect(scheme.primary, const Color(0xFF93A8F0)); // brightened ink
+      expect(scheme.onPrimary, const Color(0xFF10131F)); // inverted onInk
+      expect(scheme.error, const Color(0xFFFFC2BE)); // hl.alert fg (dark)
+    });
     test('never uses pure black/white text in Lamplight', () {
       final scheme = buildQuireDark().colorScheme;
       expect(scheme.onSurface, isNot(const Color(0xFFFFFFFF)));

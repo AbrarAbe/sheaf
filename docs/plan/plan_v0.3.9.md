@@ -309,6 +309,52 @@ the parent reviews, verifies, ticks, and commits each task in order.
 - **Dependencies:** None.
 - **Estimated scope:** S.
 
+### Task 8 — Expand Matugen to secondary and tertiary roles
+
+- [x] Extend `assets/matugen/sheaf.json` so generated light/dark palettes emit
+      the Material 3 primary, secondary, tertiary, error, surface, container,
+      and outline roles supported by Sheaf's theme mapper.
+- [x] Extend `MatugenScheme` and `MatugenPalette.fromJson` with the new roles.
+      Keep the original eight roles required for compatibility; treat every
+      added role as optional and derive a deterministic fallback when absent.
+- [x] Extend `buildTokens` so all built-in worlds retain their current
+      appearance while Matugen can provide distinct `secondary`,
+      `secondaryContainer`, `tertiary`, and `tertiaryContainer` values.
+- [x] Map Matugen surfaces to `surfaceContainerLowest` through
+      `surfaceContainerHighest` when supplied, while preserving the current
+      derived raised/inset surfaces for legacy palettes.
+- [x] Update the Matugen integration documentation with the expanded contract
+      and a regeneration note for existing installations.
+- [x] Add tests for full-role parsing, legacy-palette fallback, and exact
+      secondary/tertiary/surface mapping into `ColorScheme`.
+- [x] `analyze_files`/`flutter analyze` clean; targeted theme/service tests pass;
+      `flutter test` green relative to the committed v0.3.9 baseline.
+- **Acceptance criteria:**
+  - [x] A newly generated Matugen palette exposes distinct secondary and
+        tertiary accents and containers in `ThemeData.colorScheme`.
+  - [x] Existing eight-role palette files still load and preserve the current
+        Matugen appearance.
+  - [x] Missing optional roles never make an otherwise valid palette invalid.
+  - [x] Built-in Quire, Graphite, and Sepia worlds are visually unchanged.
+  - [x] The bundled template uses official Matugen role names and
+        `colors.<role>.<mode>.hex` syntax.
+- **Verification (TDD: yes):**
+  - [x] `dart-add-unit-test` — expanded palette parsing and fallback behavior.
+  - [x] `flutter-add-widget-test` — exact `ColorScheme` role mapping.
+- **Files likely touched:**
+  - `assets/matugen/sheaf.json`
+  - `lib/theme/matugen_theme.dart`
+  - `lib/theme/quire_theme.dart`
+  - `test/theme/matugen_theme_test.dart`
+  - `test/logic/matugen_theme_service_test.dart`
+  - `docs/integrations/matugen.md`
+- **Impact / risk:** `buildTokens` is HIGH because every theme world calls it.
+  All new parameters remain optional and default to the current primary-based
+  mapping. `MatugenScheme` is confined to the Matugen adapter. The template
+  contract grows additively and legacy palettes remain valid.
+- **Dependencies:** None.
+- **Estimated scope:** M.
+
 ## Delegation waves and write ownership
 
 The parent owns the branch, integration, tests, graph gates, plan ticking,

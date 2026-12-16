@@ -91,7 +91,9 @@ TextStyle _safeHanken(TextStyle s) => safeHanken(s);
 TextStyle _safeMono(TextStyle s) => safeMono(s);
 
 TextStyle safeBricolage(TextStyle s) {
-  if (!GoogleFonts.config.allowRuntimeFetching) return s.copyWith(fontFamily: 'BricolageGrotesque');
+  if (!GoogleFonts.config.allowRuntimeFetching) {
+    return s.copyWith(fontFamily: 'BricolageGrotesque');
+  }
   try {
     return GoogleFonts.bricolageGrotesque(textStyle: s);
   } catch (_) {
@@ -100,7 +102,9 @@ TextStyle safeBricolage(TextStyle s) {
 }
 
 TextStyle safeHanken(TextStyle s) {
-  if (!GoogleFonts.config.allowRuntimeFetching) return s.copyWith(fontFamily: 'HankenGrotesk');
+  if (!GoogleFonts.config.allowRuntimeFetching) {
+    return s.copyWith(fontFamily: 'HankenGrotesk');
+  }
   try {
     return GoogleFonts.hankenGrotesk(textStyle: s);
   } catch (_) {
@@ -109,7 +113,9 @@ TextStyle safeHanken(TextStyle s) {
 }
 
 TextStyle safeMono(TextStyle s) {
-  if (!GoogleFonts.config.allowRuntimeFetching) return s.copyWith(fontFamily: 'SplineSansMono');
+  if (!GoogleFonts.config.allowRuntimeFetching) {
+    return s.copyWith(fontFamily: 'SplineSansMono');
+  }
   try {
     return GoogleFonts.splineSansMono(textStyle: s);
   } catch (_) {
@@ -272,13 +278,27 @@ ThemeData buildTokens({
   Color? inset,
   Color? containerLow,
   Color? containerHighest,
+  Color? surfaceContainer,
   required Color onSurface,
   required Color onSurfaceVariant,
+  Color? outline,
   required Color outlineVariant,
   required Color primary,
   required Color onPrimary,
+  Color? primaryContainer,
+  Color? onPrimaryContainer,
+  Color? secondary,
+  Color? onSecondary,
   required Color secondaryContainer,
+  Color? onSecondaryContainer,
+  Color? tertiary,
+  Color? onTertiary,
+  Color? tertiaryContainer,
+  Color? onTertiaryContainer,
   required Color error,
+  Color? onError,
+  Color? errorContainer,
+  Color? onErrorContainer,
   required Color focusColor,
   required Color selection,
   required List<ThemeExtension> extensions,
@@ -289,21 +309,29 @@ ThemeData buildTokens({
     brightness: brightness,
     primary: primary,
     onPrimary: onPrimary,
-    secondary: primary,
-    onSecondary: onPrimary,
+    primaryContainer: primaryContainer,
+    onPrimaryContainer: onPrimaryContainer,
+    secondary: secondary ?? primary,
+    onSecondary: onSecondary ?? onPrimary,
     secondaryContainer: secondaryContainer,
-    onSecondaryContainer: onSurface,
+    onSecondaryContainer: onSecondaryContainer ?? onSurface,
+    tertiary: tertiary ?? primary,
+    onTertiary: onTertiary ?? onPrimary,
+    tertiaryContainer: tertiaryContainer ?? secondaryContainer,
+    onTertiaryContainer: onTertiaryContainer ?? onSurface,
     error: error,
-    onError: isLight ? Colors.white : const Color(0xFF131110),
+    onError: onError ?? (isLight ? Colors.white : const Color(0xFF131110)),
+    errorContainer: errorContainer,
+    onErrorContainer: onErrorContainer,
     surface: surface,
     onSurface: onSurface,
     surfaceContainerLowest: card,
     surfaceContainerLow: containerLow ?? inset ?? raised,
-    surfaceContainer: isLight ? (inset ?? raised) : raised,
+    surfaceContainer: surfaceContainer ?? (isLight ? (inset ?? raised) : raised),
     surfaceContainerHigh: raised,
     surfaceContainerHighest: containerHighest ?? inset,
     onSurfaceVariant: onSurfaceVariant,
-    outline: onSurfaceVariant,
+    outline: outline ?? onSurfaceVariant,
     outlineVariant: outlineVariant,
     inverseSurface: isLight ? const Color(0xFF26231D) : const Color(0xFFFFFFFF),
     onInverseSurface: isLight ? const Color(0xFFECE7DC) : const Color(0xFF191C24),

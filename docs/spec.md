@@ -450,6 +450,14 @@ Fonts as offline assets; local font loading (removed).
 83. **List continuation reveals the new line immediately** — pressing Enter at
     the end of a list item scrolls far enough to show the newly continued list
     line before the next character is typed.
+84. **Matugen exposes the full Material 3 accent hierarchy** — newly generated
+    Matugen palettes include secondary and tertiary accents (plus their
+    on-colors and containers), additional primary/error roles, and the standard
+    surface-container and outline roles. Sheaf maps those roles into its
+    Material `ColorScheme` instead of reusing the primary accent for every
+    accent. Existing eight-role palette files remain valid: missing optional
+    roles fall back to the current Sheaf appearance, so upgrading Sheaf never
+    invalidates a working Matugen configuration.
 
 ## Assumptions
 

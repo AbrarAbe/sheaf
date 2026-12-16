@@ -28,7 +28,7 @@ class TagChipBar extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
+                    color: theme.colorScheme.tertiaryContainer,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -38,7 +38,7 @@ class TagChipBar extends StatelessWidget {
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
                         height: 16 / 12.5,
-                        color: theme.colorScheme.onSurface,
+                        color: theme.colorScheme.onTertiaryContainer,
                       ),
                     ),
                   ),

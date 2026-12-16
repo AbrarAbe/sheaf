@@ -89,14 +89,46 @@ without changing the stored world id — it is a fallback, not an error.
 ## Contract
 
 Sheaf expects the generated file to be a root JSON object with a `light` and a
-`dark` map, each mapping these Material 3 roles to a `#RRGGBB` (or `#AARRGGBB`)
-hex string:
+`dark` map, each mapping Material 3 roles to a `#RRGGBB` (or `#AARRGGBB`) hex
+string.
+
+The original eight roles remain required:
 
 `primary`, `on_primary`, `primary_container`, `surface`, `on_surface`,
 `on_surface_variant`, `outline_variant`, `error`
 
+The bundled template also emits these optional expanded roles:
+
+- Primary: `on_primary_container`
+- Secondary: `secondary`, `on_secondary`, `secondary_container`,
+  `on_secondary_container`
+- Tertiary: `tertiary`, `on_tertiary`, `tertiary_container`,
+  `on_tertiary_container`
+- Error: `on_error`, `error_container`, `on_error_container`
+- Surfaces and outlines: `outline`, `surface_container_lowest`,
+  `surface_container_low`, `surface_container`, `surface_container_high`,
+  `surface_container_highest`
+
+New palettes therefore expose distinct primary, secondary, and tertiary
+accents in Sheaf's Material `ColorScheme`. Existing palette files that contain
+only the original eight roles remain valid: Sheaf derives the missing roles from
+the primary palette and keeps the previous Matugen appearance.
+
 A missing, malformed, incomplete, or transiently unreadable file keeps the last
 valid palette and never surfaces a startup error.
+
+### Updating an existing installation
+
+After upgrading Sheaf, copy the bundled template again and regenerate the
+palette to receive the secondary and tertiary roles:
+
+```bash
+cp assets/matugen/sheaf.json ~/.config/matugen/templates/sheaf.json
+matugen image /path/to/wallpaper.jpg --type scheme-smart --mode smart
+```
+
+Regeneration is optional for compatibility; an existing eight-role palette
+continues to work unchanged.
 
 ## Reverting
 

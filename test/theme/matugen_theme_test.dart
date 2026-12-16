@@ -41,6 +41,7 @@
 // parent implementation must satisfy these without reordering or renaming.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sheaf/theme/matugen_theme.dart';
 
@@ -67,7 +68,127 @@ Map<String, dynamic> _validContract() => {
   },
 };
 
+Map<String, dynamic> _expandedContract() => {
+  'light': {
+    ...(_validContract()['light'] as Map<String, dynamic>),
+    'on_primary_container': '#0D2468',
+    'secondary': '#5A5D72',
+    'on_secondary': '#FFFFFF',
+    'secondary_container': '#DFE1F9',
+    'on_secondary_container': '#171A2C',
+    'tertiary': '#76546F',
+    'on_tertiary': '#FFFFFF',
+    'tertiary_container': '#FFD7F3',
+    'on_tertiary_container': '#2D122A',
+    'on_error': '#FFFFFF',
+    'error_container': '#FFDAD6',
+    'on_error_container': '#410002',
+    'outline': '#74777F',
+    'surface_container_lowest': '#FFFFFF',
+    'surface_container_low': '#F7F8FC',
+    'surface_container': '#F1F2F7',
+    'surface_container_high': '#EBECF2',
+    'surface_container_highest': '#E5E6EC',
+  },
+  'dark': {
+    ...(_validContract()['dark'] as Map<String, dynamic>),
+    'on_primary_container': '#DDE1FF',
+    'secondary': '#C2C5DD',
+    'on_secondary': '#2B2F42',
+    'secondary_container': '#414659',
+    'on_secondary_container': '#DFE1F9',
+    'tertiary': '#E5B8D8',
+    'on_tertiary': '#44263D',
+    'tertiary_container': '#5D3B55',
+    'on_tertiary_container': '#FFD7F3',
+    'on_error': '#690005',
+    'error_container': '#93000A',
+    'on_error_container': '#FFDAD6',
+    'outline': '#8E9099',
+    'surface_container_lowest': '#0E0F13',
+    'surface_container_low': '#191C20',
+    'surface_container': '#1D2024',
+    'surface_container_high': '#272A2F',
+    'surface_container_highest': '#32353A',
+  },
+};
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+  group('expanded Material 3 roles', () {
+    test(
+      'parses secondary, tertiary, error, outline, and surface-container roles',
+      () {
+        final palette = MatugenPalette.fromJson(_expandedContract());
+
+        expect(palette.light.secondary, const Color(0xFF5A5D72));
+        expect(palette.light.onSecondaryContainer, const Color(0xFF171A2C));
+        expect(palette.light.tertiary, const Color(0xFF76546F));
+        expect(palette.light.tertiaryContainer, const Color(0xFFFFD7F3));
+        expect(palette.light.onErrorContainer, const Color(0xFF410002));
+        expect(palette.light.outline, const Color(0xFF74777F));
+        expect(palette.light.surfaceContainerLowest, const Color(0xFFFFFFFF));
+        expect(palette.light.surfaceContainerHighest, const Color(0xFFE5E6EC));
+      },
+    );
+
+    test('maps expanded roles into the generated Material ColorScheme', () {
+      final palette = MatugenPalette.fromJson(_expandedContract());
+      final scheme = buildMatugenLight(palette).colorScheme;
+
+      expect(scheme.secondary, const Color(0xFF5A5D72));
+      expect(scheme.onSecondary, const Color(0xFFFFFFFF));
+      expect(scheme.secondaryContainer, const Color(0xFFDFE1F9));
+      expect(scheme.onSecondaryContainer, const Color(0xFF171A2C));
+      expect(scheme.tertiary, const Color(0xFF76546F));
+      expect(scheme.onTertiary, const Color(0xFFFFFFFF));
+      expect(scheme.tertiaryContainer, const Color(0xFFFFD7F3));
+      expect(scheme.onTertiaryContainer, const Color(0xFF2D122A));
+      expect(scheme.errorContainer, const Color(0xFFFFDAD6));
+      expect(scheme.onErrorContainer, const Color(0xFF410002));
+      expect(scheme.outline, const Color(0xFF74777F));
+      expect(scheme.surfaceContainerLowest, const Color(0xFFFFFFFF));
+      expect(scheme.surfaceContainerLow, const Color(0xFFF7F8FC));
+      expect(scheme.surfaceContainer, const Color(0xFFF1F2F7));
+      expect(scheme.surfaceContainerHigh, const Color(0xFFEBECF2));
+      expect(scheme.surfaceContainerHighest, const Color(0xFFE5E6EC));
+    });
+
+    test(
+      'a partial surface-container family uses the legacy derived surfaces',
+      () {
+        final contract = _expandedContract();
+        (contract['light'] as Map<String, dynamic>).remove('surface_container');
+        final palette = MatugenPalette.fromJson(contract);
+
+        expect(palette.light.hasSurfaceContainerRoles, isFalse);
+        final scheme = buildMatugenLight(palette).colorScheme;
+        expect(scheme.surfaceContainerLowest, palette.light.surface);
+        expect(scheme.surfaceContainerHigh, isNot(palette.light.surface));
+      },
+    );
+
+    test(
+      'legacy eight-role palettes preserve the current primary-based fallback',
+      () {
+        final palette = MatugenPalette.fromJson(_validContract());
+        final scheme = buildMatugenLight(palette).colorScheme;
+
+        expect(scheme.secondary, palette.light.primary);
+        expect(scheme.onSecondary, palette.light.onPrimary);
+        expect(scheme.secondaryContainer, palette.light.primaryContainer);
+        expect(scheme.tertiary, palette.light.primary);
+        expect(scheme.tertiaryContainer, palette.light.primaryContainer);
+        expect(scheme.primaryContainer, palette.light.primary);
+        expect(scheme.onPrimaryContainer, palette.light.onPrimary);
+        expect(scheme.errorContainer, palette.light.error);
+        expect(scheme.surfaceContainerLowest, palette.light.surface);
+        expect(scheme.surfaceContainerHigh, isNot(palette.light.surface));
+      },
+    );
+  });
+
   group('MatugenPalette.fromJson', () {
     test('parses a valid light/dark contract into both schemes', () {
       final palette = MatugenPalette.fromJson(_validContract());
@@ -175,6 +296,21 @@ void main() {
         ...(contract['light'] as Map<String, dynamic>),
         'error': 42,
       };
+      expect(() => MatugenPalette.fromJson(contract), throwsFormatException);
+    });
+
+
+    test('throws FormatException when an expanded optional role is not a string', () {
+      final contract = _expandedContract();
+      (contract['light'] as Map<String, dynamic>)['secondary'] = 42;
+
+      expect(() => MatugenPalette.fromJson(contract), throwsFormatException);
+    });
+
+    test('throws FormatException when an expanded optional role has invalid hex', () {
+      final contract = _expandedContract();
+      (contract['dark'] as Map<String, dynamic>)['tertiary_container'] = '#not-a-color';
+
       expect(() => MatugenPalette.fromJson(contract), throwsFormatException);
     });
   });
