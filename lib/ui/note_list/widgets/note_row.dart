@@ -191,7 +191,7 @@ class _NoteRowState extends State<NoteRow> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
+                                    color: theme.colorScheme.tertiaryContainer.withValues(alpha: 0.06),
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Text(
@@ -199,7 +199,7 @@ class _NoteRowState extends State<NoteRow> {
                                     style: GoogleFonts.splineSansMono(
                                       fontSize: 10.5,
                                       letterSpacing: 0.3,
-                                      color: theme.colorScheme.onSurfaceVariant,
+                                      color: theme.colorScheme.onTertiaryContainer.withValues(alpha: 0.7),
                                     ),
                                   ),
                                 ),
@@ -208,9 +208,7 @@ class _NoteRowState extends State<NoteRow> {
                                   '+${widget.note.tags.length - 3}',
                                   style: GoogleFonts.splineSansMono(
                                     fontSize: 10.5,
-                                    color: theme.colorScheme.onSurfaceVariant.withValues(
-                                      alpha: 0.7,
-                                    ),
+                                    color: theme.colorScheme.onTertiaryContainer.withValues(alpha: 0.7),
                                   ),
                                 ),
                             ],
