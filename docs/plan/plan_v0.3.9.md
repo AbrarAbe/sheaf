@@ -191,6 +191,8 @@ the parent reviews, verifies, ticks, and commits each task in order.
 - [x] Add controller setters that save and notify, and update equality/hash
       behavior for the new fields.
 - [x] Add two independent switches in the Notes settings page.
+- [x] Standardize the mode labels as **Enable Normal mode** and **Enable
+      Markdown mode**; both switches remain on by default.
 - [x] Hide disabled modes from `ModeSwitch` and exclude them from mode cycling.
 - [x] If the active mode is disabled, switch immediately to Preview (the only
       always-enabled mode), including when both editable modes are disabled.
@@ -203,6 +205,8 @@ the parent reviews, verifies, ticks, and commits each task in order.
         with `Ctrl+Shift+M`.
   - [x] Disabling the active mode leaves the editor in an enabled mode.
   - [x] Both editable modes may be disabled; Preview remains usable.
+  - [x] The Notes settings labels read **Enable Normal mode** and **Enable
+        Markdown mode**, with both switches on by default.
 - **Verification (TDD: yes):**
   - [x] `dart-add-unit-test` — settings serialization/defaults/equality.
   - [x] `dart-add-unit-test` — controller persistence and notification.
@@ -228,6 +232,8 @@ the parent reviews, verifies, ticks, and commits each task in order.
 - [x] Extend the pure preview-input transform to remove inline `#tags` when
       hidden while preserving fenced code and inline code literally.
 - [x] Pass the setting from Settings through the editor to `MarkdownPreview`.
+- [x] Standardize the visibility label as **Show inline tags in preview**; the
+      switch remains on by default.
 - [x] Keep the editor tag chip bar and note source unchanged.
 - [x] Add settings, transform, and preview widget tests.
 - [x] `analyze_files`/`flutter analyze` clean; targeted settings/preview tests
@@ -237,6 +243,8 @@ the parent reviews, verifies, ticks, and commits each task in order.
   - [x] When hidden, inline tags are absent from rendered Preview text.
   - [x] Tags in inline code and fenced code remain visible.
   - [x] The stored note body and editor tag chip bar remain unchanged.
+  - [x] The Notes settings label reads **Show inline tags in preview**, with the
+        switch on by default.
 - **Verification (TDD: yes):**
   - [x] `dart-add-unit-test` — preview transform code/fence behavior.
   - [x] `flutter-add-widget-test` — setting toggles rendered output.

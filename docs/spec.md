@@ -436,13 +436,16 @@ Fonts as offline assets; local font loading (removed).
     containing it, is deleted from the vault, the editor refreshes the vault,
     clears the stale selection, closes the editor, and does not autosave the
     deleted file back to disk.
-80. **Editor modes can be disabled independently** — Settings can disable
-    Normal mode, Markdown mode, or both. Disabled modes are absent from the
-    editor mode switch and from mode cycling. Preview remains available, and
-    disabling the active mode moves the editor to the next enabled mode.
-81. **Preview tags can be hidden** — Settings can hide inline `#tags` from
-    rendered Preview content without changing the note source or the editor's
-    tag chip bar. Code spans and fenced code retain their literal tag text.
+80. **Editor modes can be disabled independently** — Settings exposes
+    **Enable Normal mode** and **Enable Markdown mode** switches, both on by
+    default. Either mode can be disabled independently. Disabled modes are
+    absent from the editor mode switch and from mode cycling. Preview remains
+    available, and disabling the active mode moves the editor to the next
+    enabled mode.
+81. **Preview tags can be hidden** — Settings exposes **Show inline tags in
+    preview**, on by default. Turning it off hides inline `#tags` from rendered
+    Preview content without changing the note source or the editor's tag chip
+    bar. Code spans and fenced code retain their literal tag text.
 82. **Find starts from the current selection** — opening Find with a selected
     word selects and highlights that occurrence as the current match. Opening
     Find without a selection highlights the first match. Query changes and

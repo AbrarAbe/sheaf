@@ -389,6 +389,28 @@ void main() {
     expect(notes.dy - appearance.dy - appearanceHeight, closeTo(5, 0.01));
   });
 
+  testWidgets('notes feature switches use consistent labels and default on', (tester) async {
+    await pumpSettings(tester);
+    await openCategory(tester, SettingsCategory.notes);
+
+    expect(find.text('Enable Normal mode'), findsOneWidget);
+    expect(find.text('Enable Markdown mode'), findsOneWidget);
+    expect(find.text('Show inline tags in preview'), findsOneWidget);
+
+    final normalSwitch = tester.widget<SwitchListTile>(
+      find.byKey(const Key('normal-mode-enabled-switch')),
+    );
+    final markdownSwitch = tester.widget<SwitchListTile>(
+      find.byKey(const Key('markdown-mode-enabled-switch')),
+    );
+    final previewTagsSwitch = tester.widget<SwitchListTile>(
+      find.byKey(const Key('preview-tags-switch')),
+    );
+    expect(normalSwitch.value, isTrue);
+    expect(markdownSwitch.value, isTrue);
+    expect(previewTagsSwitch.value, isTrue);
+  });
+
   testWidgets('normal mode enabled switch records the choice', (tester) async {
     final controller = await pumpSettings(tester);
     await openCategory(tester, SettingsCategory.notes);
