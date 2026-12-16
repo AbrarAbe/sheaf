@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.9] - 2026-12-16
+
+### Added
+
+- Add copy paste and move actions
+- Add independent mode settings
+- Add tag visibility setting
+
+### Changed
+
+- Adjust editor header padding
+- Merge branch 'main' of https://github.com/AbrarAbe/sheaf
+- Document v0.3.9 behaviors
+- Expand matugen color roles
+- Color tag chips with tertiary role
+
+### Fixed
+
+- Center task list checkbox
+- Close when open note is deleted
+- Start from selected word
+- Reveal continued list line
+- Keep sidebar left and opaque
+- Standardize feature toggle labels
+- Keep selected occurrence highlighted
+- Keep open note during rename
+
 ## [0.3.8] - 2026-12-07
 
 ### Added
@@ -19,6 +46,7 @@ All notable changes to this project will be documented in this file.
 - Copy absolute note path
 - Enlarge dialog and constrain Matugen mode
 - Use animated theme mode switch
+- V0.3.8
 
 ### Fixed
 
@@ -388,6 +416,7 @@ All notable changes to this project will be documented in this file.
 - Explicit parent for folder creation
 - Adopt io.github.AbrarAbe.Taker application id
 
+[0.3.9]: https://github.com/AbrarAbe/sheaf/compare/v0.3.8..v0.3.9
 [0.3.8]: https://github.com/AbrarAbe/sheaf/compare/v0.3.7..v0.3.8
 [0.3.7]: https://github.com/AbrarAbe/sheaf/compare/v0.3.6..v0.3.7
 [0.3.6]: https://github.com/AbrarAbe/sheaf/compare/v0.3.5..v0.3.6

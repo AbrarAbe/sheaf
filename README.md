@@ -34,15 +34,22 @@ directories in Settings; notes merge newest-first. Built with Flutter + GTK.
   to `.attachments/` on first vault open. A toolbar insert-image button is not
   wired yet — drag & drop is the way to add images.
 - **Auto-refresh** — external changes to the vault appear live via a file
-  watcher.
+  watcher. If the open note is deleted externally, the editor closes without
+  recreating the file; renaming the open note keeps it open on its new path.
+- **File-manager note actions** — the note context menu can **Copy**, **Paste**,
+  and **Move** notes. Copy stages an in-memory note snapshot; Paste creates a
+  uniquely named copy in the current folder scope; Move relocates the note while
+  preserving its content and pin state. These are distinct from copying text or
+  a file path.
 
 ### Workspace & navigation
 
 - **Three-pane shell** — sidebar · note list · editor, adapting across wide
   (≥1120 px), compact (720–1119 px), and stacked (<720 px) layouts. The
   sidebar is user-owned in every tier (toggle button or `Ctrl+\`), persists
-  per tier, and becomes an overlay drawer when stacked. Draggable dividers
-  with sane clamps.
+  per tier, and becomes an opaque left-edge overlay drawer when stacked. The
+  sidebar remains the leftmost pane, and all panes stay inside the window.
+  Draggable dividers have sane clamps.
 - **Deliberate note creation** — `Ctrl+N`, the list-pane button, the scaffold
   context menu, the empty state, and the stack shell all open a two-field modal
   (name defaults to `Untitled`, location defaults to the current directory,
@@ -70,8 +77,10 @@ directories in Settings; notes merge newest-first. Built with Flutter + GTK.
 
 - **Three editor modes** — Normal renders formatting live with markers hidden
   until touched; Markdown shows raw monospace source; Preview renders the GFM
-  subset read-only. Autosave (~1 s) behaves identically everywhere. Empty
-  nested list items no longer hide their parent bullet in Preview.
+  subset read-only. Settings can enable or disable Normal and Markdown
+  independently while Preview always remains available. Autosave (~1 s) behaves
+  identically everywhere. Empty nested list items no longer hide their parent
+  bullet in Preview.
 - **Type-first editing** — opening a note (list or `Ctrl+K`) drops the caret
   straight into the body; the title saves on blur (click away, `Tab`, or
   switching notes) without pressing Enter; caret and scroll are remembered per
@@ -82,7 +91,8 @@ directories in Settings; notes merge newest-first. Built with Flutter + GTK.
   (combinable, nesting `***`/`**<u>`; word-aware Unicode `café naïve` at a bare
   caret), Enter continues lists (`- `, `* `, `1. `, `- [ ] `),
   `Tab`/`Shift+Tab` indent/outdent the line or selection by four spaces,
-  `Ctrl+F` finds inside the note (recomputes on edit), `Ctrl+D` selects word,
+  `Ctrl+F` finds inside the note (recomputes on edit and starts from the
+  selected occurrence), `Ctrl+D` selects word,
   `Ctrl+Shift+C/V` copy/paste, `Ctrl+Tab` cycles notes. See the shortcuts table
   below.
 - **Sticky state** — undo/redo history is kept per note, so `Ctrl+Z` still
@@ -100,13 +110,16 @@ directories in Settings; notes merge newest-first. Built with Flutter + GTK.
 - **Live preview** — GFM subset (headings, emphasis, lists, task lists,
   quotes, fenced code, links, tables, `<u>` underline) rendered with your
   chosen theme world; links use the theme accent; `Ctrl+F` finds inside the
-  rendered preview and `Enter`/`Shift+Enter` step through matches; System mode
-  follows your desktop.
+  rendered preview and `Enter`/`Shift+Enter` step through matches; Settings can
+  hide inline `#tags` from rendered Preview content without changing the note
+  source; System mode follows your desktop.
 - **Theme worlds & type controls** — Quire, Graphite, and Sepia color sets ×
   System/Light/Dark, plus an optional runtime [Matugen](docs/integrations/matugen.md)
   theme generated from your wallpaper. The Appearance picker shows a
   three-color preview for every world and uses an animated System/Light/Dark
-  switch. Matugen follows the system appearance only. App-wide zoom
+  switch. Matugen follows the system appearance only and can expose distinct
+  primary, secondary, and tertiary accents plus expanded Material 3 surface and
+  error roles; existing eight-role palettes remain compatible. App-wide zoom
   (`Ctrl+=/-/0`) and editor type size 12–24 px remain available.
 - **Category-based Settings** — a responsive Settings window groups Appearance,
   Notes, Vault, and Keyboard Shortcuts into separate pages, with a vertical
@@ -267,7 +280,7 @@ To package that bundle as a portable AppImage:
 
 ```
 ./scripts/build_appimage.sh                      # produces Sheaf.AppImage
-./scripts/build_appimage.sh sheaf-v0.3.8-linux-x64.AppImage   # custom name
+./scripts/build_appimage.sh sheaf-v0.3.9-linux-x64.AppImage   # custom name
 ```
 
 The script bundles GTK into the AppImage and emits a `.zsync` file for delta
@@ -290,6 +303,7 @@ the `.zsync`.
 - [`docs/plan/plan_v0.3.6.md`](docs/plan/plan_v0.3.6.md) — v0.3.6 implementation plan (deliberate)
 - [`docs/plan/plan_v0.3.7.md`](docs/plan/plan_v0.3.7.md) — v0.3.7 implementation plan (tactile)
 - [`docs/plan/plan_v0.3.8.md`](docs/plan/plan_v0.3.8.md) — v0.3.8 implementation plan (explicit)
+- [`docs/plan/plan_v0.3.9.md`](docs/plan/plan_v0.3.9.md) — v0.3.9 implementation plan (clear)
 - [`docs/integrations/matugen.md`](docs/integrations/matugen.md) — runtime Matugen theme setup
 
 ## Contributing
