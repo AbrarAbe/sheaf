@@ -8,6 +8,7 @@ import 'package:sheaf/data/vault_repository.dart';
 import 'package:sheaf/logic/vault_controller.dart';
 import 'package:sheaf/models/settings.dart';
 import 'package:sheaf/ui/dialogs/new_note_dialog.dart';
+import 'package:sheaf/ui/note_list/list_pane.dart';
 import 'package:sheaf/ui/shell/drag_divider.dart';
 import 'package:sheaf/ui/shell/pane_widths.dart';
 import 'package:sheaf/ui/shell/shell.dart';
@@ -93,6 +94,7 @@ void main() {
       VaultController? controller,
       bool showWindowControls = true,
       WindowControls? windowControls,
+      TextDirection textDirection = TextDirection.ltr,
     }) async {
       if (!showWindowControls) {
         // Real disk IO must leave the FakeAsync zone (test-harness rule).
@@ -120,10 +122,13 @@ void main() {
         MaterialApp(
           home: MediaQuery(
             data: MediaQueryData(size: Size(width, height)),
-            child: Shell(
-              controller: ctrl,
-              paneWidths: paneWidths ?? PaneWidths(),
-              windowControls: windowControls,
+            child: Directionality(
+              textDirection: textDirection,
+              child: Shell(
+                controller: ctrl,
+                paneWidths: paneWidths ?? PaneWidths(),
+                windowControls: windowControls,
+              ),
             ),
           ),
         ),
@@ -136,6 +141,52 @@ void main() {
       expect(find.byType(Sidebar), findsOneWidget);
       expect(find.byKey(const Key('pane-list')), findsOneWidget);
       expect(find.byKey(const Key('pane-editor')), findsOneWidget);
+    });
+
+    testWidgets('keeps sidebar, list, and editor left-to-right under ambient RTL', (tester) async {
+      await pumpShell(tester, width: 1280, height: 800, textDirection: TextDirection.rtl);
+
+      final sidebarLeft = tester.getTopLeft(find.byType(Sidebar)).dx;
+      final listLeft = tester.getTopLeft(find.byKey(const Key('pane-list'))).dx;
+      final editorLeft = tester.getTopLeft(find.byKey(const Key('pane-editor'))).dx;
+
+      expect(sidebarLeft, lessThan(listLeft));
+      expect(listLeft, lessThan(editorLeft));
+    });
+
+    testWidgets('keeps narrow-tier panes and drawer inside the app viewport', (tester) async {
+      const viewportWidth = 600.0;
+      await pumpShell(tester, width: viewportWidth, height: 700);
+
+      final listRect = tester.getRect(find.byKey(const Key('pane-list')));
+      expect(listRect.left, greaterThanOrEqualTo(0));
+      expect(listRect.right, lessThanOrEqualTo(viewportWidth));
+
+      await tester.tap(find.byKey(const Key('sidebar-toggle')));
+      await tester.pump();
+
+      final sidebarRect = tester.getRect(find.byType(Sidebar));
+      expect(sidebarRect.left, 0);
+      expect(sidebarRect.right, lessThanOrEqualTo(viewportWidth));
+    });
+
+    testWidgets('stack drawer is opaque and blocks input to the list underneath', (tester) async {
+      await pumpShell(tester, width: 600, height: 700);
+
+      await tester.tap(find.byKey(const Key('sidebar-toggle')));
+      await tester.pump();
+
+      final surface = tester.widget<ColoredBox>(find.byKey(const Key('stack-sidebar-surface')));
+      final theme = Theme.of(tester.element(find.byKey(const Key('stack-sidebar-surface'))));
+      expect(surface.color, theme.colorScheme.surface);
+      expect(surface.color.a, 1);
+
+      final listRenderObject = tester.renderObject(find.byType(ListPane));
+      final hitTargets = tester
+          .hitTestOnBinding(const Offset(310, 200))
+          .path
+          .map((entry) => entry.target);
+      expect(hitTargets, isNot(contains(listRenderObject)));
     });
 
     testWidgets('full tier hides the sidebar by default; toggle reveals it', (tester) async {
@@ -171,8 +222,8 @@ void main() {
       expect(find.byType(Sidebar), findsOneWidget);
       expect(controller.settings.sidebarStack, isTrue);
 
-      // Tapping the scrim (left of the 320dp drawer) closes it.
-      await tester.tapAt(const Offset(140, 350));
+      // Tapping the scrim (right of the 320dp drawer) closes it.
+      await tester.tapAt(const Offset(500, 350));
       await tester.pump();
       expect(find.byType(Sidebar), findsNothing);
     });

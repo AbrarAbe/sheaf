@@ -1,8 +1,9 @@
 # Implementation Plan: Sheaf v0.3.9 — "clear"
 
-A seven-task release bundle covering preview alignment, file-manager-style note
+A nine-task release bundle covering preview alignment, file-manager-style note
 operations, stale-editor cleanup, editor/preview preferences, find selection,
-and immediate list-continuation scrolling. Each requested behavior is one
+immediate list-continuation scrolling, expanded Matugen roles, and stable
+left-to-right shell layout across window sizes. Each requested behavior is one
 checkbox group and one Conventional Commit.
 
 Branch: `feature/v0.3.9` (bundle — several related editor and vault behaviors
@@ -354,6 +355,49 @@ the parent reviews, verifies, ticks, and commits each task in order.
   contract grows additively and legacy palettes remain valid.
 - **Dependencies:** None.
 - **Estimated scope:** M.
+
+### Task 9 — Keep the shell sidebar left and inside the window
+
+- [x] Reproduce the layout regression with widget tests before changing the
+      shell implementation.
+- [x] Keep the structural pane order left-to-right — sidebar, note list, then
+      editor — even when an ambient `Directionality` is right-to-left.
+- [x] Open the stack-tier sidebar drawer from the left edge and keep every
+      visible pane within the available viewport bounds at narrow widths.
+- [x] Paint the stack-tier drawer with an opaque themed surface and absorb
+      pointer input so the underlying list cannot be seen or clicked through.
+- [x] Preserve the existing tier breakpoints, per-tier sidebar visibility,
+      drag-divider behavior, focus mode, and stack-drawer interactions.
+- [x] Update the living spec with the corrected shell-layout contract.
+- [x] `analyze_files`/`flutter analyze` clean; targeted shell tests pass; and
+      `flutter test` is green relative to the recorded 590-test baseline with no
+      new failures or skips.
+- **Acceptance criteria:**
+  - [x] Under an ambient right-to-left `Directionality`, the sidebar's left edge
+        is before the note list's left edge, and the note list's left edge is
+        before the editor's left edge.
+  - [x] At a narrow viewport, the stack drawer begins at the left edge and no
+        visible pane or drawer extends beyond the app viewport boundary.
+  - [x] The stack drawer is visually opaque and prevents pointer input from
+        reaching the list underneath it.
+  - [x] The existing expanded, full, and stack-tier behavior remains intact.
+- **Verification (TDD: yes):**
+  - [x] `flutter-add-widget-test` — ambient RTL pane ordering and narrow
+        viewport containment.
+  - [x] `flutter-add-widget-test` — opaque drawer surface and click-through
+        prevention.
+- **Files likely touched:**
+  - `lib/ui/shell/shell.dart`
+  - `test/ui/shell_test.dart`
+  - `docs/spec.md`
+- **Impact / risk:** `Shell` is HIGH risk (7 direct dependents, 3 affected
+  flows); `tierForWidth` is LOW risk (2 direct dependents). The user explicitly
+  approved the `Shell` edit. The fix is deliberately constrained to structural
+  layout direction and viewport containment.
+- **Dependencies:** None.
+- **Branch / bundle:** `feature/v0.3.9`; Task 9 belongs to the existing v0.3.9
+  release bundle but remains a separate task and Conventional Commit.
+- **Estimated scope:** S.
 
 ## Delegation waves and write ownership
 

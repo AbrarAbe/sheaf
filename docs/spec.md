@@ -458,6 +458,14 @@ Fonts as offline assets; local font loading (removed).
     accent. Existing eight-role palette files remain valid: missing optional
     roles fall back to the current Sheaf appearance, so upgrading Sheaf never
     invalidates a working Matugen configuration.
+85. **The desktop shell keeps its panes inside the window** — the sidebar is
+    always the leftmost structural pane, followed by the note list and editor,
+    regardless of the application's ambient text direction. Responsive tiers
+    are selected from the shell's actual available width, and narrow layouts
+    keep every visible pane and overlay drawer within the app window instead of
+    overflowing or extending beyond its background. The stack drawer paints an
+    opaque themed surface and blocks pointer input from reaching content
+    beneath it.
 
 ## Assumptions
 

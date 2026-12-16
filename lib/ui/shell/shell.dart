@@ -247,6 +247,7 @@ class _ShellState extends State<Shell> {
                 ? _editorPane(key: const Key('pane-editor'), focusMode: true)
                 : switch (tier) {
                     WindowTier.expanded || WindowTier.full => Row(
+                      textDirection: TextDirection.ltr,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (sidebarVisible) ...[
@@ -296,28 +297,33 @@ class _ShellState extends State<Shell> {
                   content,
                   Positioned.fill(
                     child: Row(
+                      textDirection: TextDirection.ltr,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        ColoredBox(
+                          key: const Key('stack-sidebar-surface'),
+                          color: Theme.of(context).colorScheme.surface,
+                          child: Sidebar(
+                            controller: controller,
+                            width: (constraints.maxWidth * 0.82).clamp(
+                              PaneWidths.sidebarMin,
+                              PaneWidths.sidebarMax,
+                            ),
+                            onTrashTapped: () => showTrashDialog(context, controller),
+                            onSettingsTapped: () => showSettingsDialog(
+                              context,
+                              controller,
+                              matugenTheme: widget.matugenTheme,
+                            ),
+                            onCreateNote: _createNote,
+                          ),
+                        ),
                         Expanded(
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () => widths.setSidebarVisible(WindowTier.stack, false),
                             child: ColoredBox(color: Colors.black.withValues(alpha: 0.38)),
                           ),
-                        ),
-                        Sidebar(
-                          controller: controller,
-                          width: (constraints.maxWidth * 0.82).clamp(
-                            PaneWidths.sidebarMin,
-                            PaneWidths.sidebarMax,
-                          ),
-                          onTrashTapped: () => showTrashDialog(context, controller),
-                          onSettingsTapped: () => showSettingsDialog(
-                            context,
-                            controller,
-                            matugenTheme: widget.matugenTheme,
-                          ),
-                          onCreateNote: _createNote,
                         ),
                       ],
                     ),
@@ -491,6 +497,7 @@ class _ShellState extends State<Shell> {
 
   Widget _listAndEditor(VaultController controller, PaneWidths widths) {
     return Row(
+      textDirection: TextDirection.ltr,
       children: [
         SizedBox(
           key: const Key('pane-list'),
