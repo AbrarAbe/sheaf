@@ -15,6 +15,7 @@ import 'package:sheaf/logic/vault_controller.dart';
 import 'package:sheaf/models/settings.dart';
 import 'package:sheaf/ui/editor/editor_pane.dart';
 import 'package:sheaf/ui/editor/markdown_preview.dart';
+import 'package:sheaf/ui/editor/widgets/find_match_highlight.dart';
 import 'package:sheaf/ui/editor/widgets/go_to_top_fab.dart';
 import 'package:sheaf/ui/editor/widgets/tag_chip_bar.dart';
 
@@ -686,7 +687,7 @@ void main() {
       expect(find.text('1/2'), findsOneWidget);
     });
 
-    testWidgets('opening find with a selected word makes that occurrence current (Task 6)', (
+    testWidgets('opening find with a selected word keeps that occurrence highlighted (Task 6)', (
       tester,
     ) async {
       await openBody(tester, 'one two one');
@@ -698,12 +699,35 @@ void main() {
 
       invokeOpen(tester);
       await tester.pump();
+      await tester.pump();
 
       // Prefilled with the selected word and the selected occurrence is current.
       expect(find.byKey(const Key('find-field')), findsOneWidget);
       expect(find.text('2/2'), findsOneWidget);
       final after = tester.widget<TextField>(find.byKey(const Key('editor-body')));
       expect(after.controller!.selection.baseOffset, 8, reason: 'selected occurrence is current');
+
+      final findEditable = tester.state<EditableTextState>(
+        find.descendant(
+          of: find.byKey(const Key('find-field')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(findEditable.widget.focusNode.hasFocus, isTrue);
+
+      final bodyEditable = tester.state<EditableTextState>(
+        find.descendant(
+          of: find.byKey(const Key('editor-body')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      final matchPainter = bodyEditable.renderEditable.painter;
+      expect(matchPainter, isA<FindMatchHighlightPainter>());
+      expect(
+        (matchPainter! as FindMatchHighlightPainter).range,
+        const TextRange(start: 8, end: 11),
+        reason: 'the exact selected occurrence must stay visibly highlighted while Find has focus',
+      );
     });
 
     testWidgets('Enter walks matches and wraps around', (tester) async {
@@ -716,6 +740,15 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       expect(find.text('2/2'), findsOneWidget);
+
+      final bodyEditable = tester.state<EditableTextState>(
+        find.descendant(
+          of: find.byKey(const Key('editor-body')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(bodyEditable.widget.focusNode.hasFocus, isTrue);
+      expect(bodyEditable.renderEditable.painter, isNot(isA<FindMatchHighlightPainter>()));
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();

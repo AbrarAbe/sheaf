@@ -268,6 +268,9 @@ the parent reviews, verifies, ticks, and commits each task in order.
       offset when present, otherwise the first match.
 - [x] When Find opens with a selected word, prefill the query and make that
       exact occurrence the current highlighted match.
+- [x] Keep the selected occurrence visibly highlighted while the Find field
+      owns keyboard focus; Flutter's native selection paint otherwise turns
+      off when the editor loses focus.
 - [x] When Find opens without a selection, highlight the first result.
 - [x] Preserve current behavior when the query changes or the user navigates
       matches.
@@ -277,6 +280,8 @@ the parent reviews, verifies, ticks, and commits each task in order.
       `flutter test` green relative to baseline.
 - **Acceptance criteria:**
   - [x] A selected word is prefilled and its exact occurrence is highlighted.
+  - [x] The selected occurrence remains visibly highlighted after Find takes
+        keyboard focus, while the counter still identifies it as current.
   - [x] With no selection, the first result is highlighted.
   - [x] The counter reflects the actual current match.
   - [x] Query edits and Enter/Shift+Enter navigation remain correct.

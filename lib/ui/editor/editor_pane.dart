@@ -28,6 +28,7 @@ import 'highlighting_controller.dart';
 import 'intents.dart';
 import 'markdown_preview.dart';
 import 'widgets/find_bar.dart';
+import 'widgets/find_match_highlight.dart';
 import 'widgets/go_to_top_fab.dart';
 import 'widgets/mode_switch.dart';
 import 'widgets/placeholder.dart';
@@ -372,7 +373,10 @@ class _EditorState extends State<_Editor> {
   }
 
   void _onBodyFocusChange() {
-    if (_bodyFocus.hasFocus) _wantBodyFocus = true;
+    if (_bodyFocus.hasFocus) {
+      _wantBodyFocus = true;
+      _detachFindHighlightPainter();
+    }
   }
 
   /// Saves the current preview scroll offset to the per-note cache when
@@ -695,12 +699,18 @@ class _EditorState extends State<_Editor> {
     _body.addListener(_recomputeFind);
     _runFind(prefill, preferredOffset: preferredOffset);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _findFocus.requestFocus();
+      if (!mounted) return;
+      _findFocus.requestFocus();
+      // The Find field takes focus from the editor. Material's TextField
+      // removes its native selection paint while it is unfocused, so attach a
+      // focus-independent match painter after that focus-driven rebuild.
+      _scheduleFindHighlightPainter();
     });
   }
 
   void _closeFind() {
     _body.removeListener(_recomputeFind);
+    _detachFindHighlightPainter();
     _findCtrl?.dispose();
     _findCtrl = null;
     setState(() => _findOpen = false);
@@ -760,6 +770,51 @@ class _EditorState extends State<_Editor> {
         : (_matches.isEmpty ? -1 : 0);
     _jumpToCurrentMatch();
     if (mounted) setState(() {});
+    _scheduleFindHighlightPainter();
+  }
+
+  /// Paints the current editor match while the Find field owns focus.
+  ///
+  /// Material's [TextField] deliberately removes native selection paint from
+  /// an unfocused editor. Find intentionally focuses its query field, so the
+  /// exact occurrence that Task 6 makes current needs an explicit painter.
+  void _scheduleFindHighlightPainter() {
+    if (_modeIsPreview() || _matchIndex < 0 || _matchIndex >= _matches.length) {
+      _detachFindHighlightPainter();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_findOpen || _modeIsPreview()) return;
+      final renderEditable = _bodyRenderEditable();
+      if (renderEditable == null) return;
+      if (_findFocus.hasFocus) {
+        final theme = Theme.of(context);
+        final color =
+            theme.textSelectionTheme.selectionColor ??
+            theme.colorScheme.primary.withValues(alpha: 0.24);
+        final start = _matches[_matchIndex];
+        renderEditable.painter = FindMatchHighlightPainter(
+          range: TextRange(start: start, end: start + _lastQuery.length),
+          color: color,
+        );
+      } else {
+        _detachFindHighlightPainter(renderEditable: renderEditable);
+      }
+    });
+  }
+
+  void _detachFindHighlightPainter({RenderEditable? renderEditable}) {
+    final target = renderEditable ?? _bodyRenderEditable();
+    if (target == null) return;
+    if (target.painter is FindMatchHighlightPainter) {
+      target.painter = null;
+    }
+  }
+
+  RenderEditable? _bodyRenderEditable() {
+    if (!_editScroll.hasClients) return null;
+    final scrollable = _editScroll.position.context as ScrollableState?;
+    return scrollable?.context.findAncestorStateOfType<EditableTextState>()?.renderEditable;
   }
 
   void _toggleCaseSensitive() {
@@ -781,6 +836,7 @@ class _EditorState extends State<_Editor> {
       _bodyFocus.requestFocus();
     }
     if (mounted) setState(() {});
+    _scheduleFindHighlightPainter();
   }
 
   void _jumpToCurrentMatch() {
