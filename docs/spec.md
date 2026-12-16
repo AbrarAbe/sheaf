@@ -435,7 +435,9 @@ Fonts as offline assets; local font loading (removed).
 79. **Deleted notes cannot remain open** — when the open note, or a directory
     containing it, is deleted from the vault, the editor refreshes the vault,
     clears the stale selection, closes the editor, and does not autosave the
-    deleted file back to disk.
+    deleted file back to disk. Renaming the open note is not a deletion: the
+    vault selection moves to the renamed path, and the editor stays open after
+    the next refresh.
 80. **Editor modes can be disabled independently** — Settings exposes
     **Enable Normal mode** and **Enable Markdown mode** switches, both on by
     default. Either mode can be disabled independently. Disabled modes are

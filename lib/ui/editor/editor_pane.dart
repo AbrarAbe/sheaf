@@ -1107,7 +1107,21 @@ class _EditorState extends State<_Editor> {
     _committing = true;
     try {
       await widget.controller.flush();
-      await widget.controller.renameNoteAt(target.path, trimmed);
+      final vault = widget.vaultController;
+      final renamed = vault != null && vault.selectedNote?.path == target.path
+          ? await vault.renameNote(target.path, trimmed)
+          : null;
+      if (renamed != null) {
+        // Keep the editor and vault caches on the same new path before the
+        // vault refresh notifies listeners. Task 3's deletion reconciliation
+        // can then see the renamed file instead of clearing the selection.
+        await widget.controller.open(renamed);
+        _loadedNote = renamed;
+        _loadedPath = renamed.path;
+        await vault!.refresh();
+      } else {
+        await widget.controller.renameNoteAt(target.path, trimmed);
+      }
       // Pull the freshly-read note back into the cache. If `current` has
       // since moved on, keep the last cached note so the commit is still
       // recorded against the file the user was editing.

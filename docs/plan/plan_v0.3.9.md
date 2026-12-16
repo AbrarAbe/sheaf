@@ -160,6 +160,9 @@ the parent reviews, verifies, ticks, and commits each task in order.
 - [x] Close the editor when the current file is missing **without flushing or
       writing**, so a deleted note is not recreated by autosave/close.
 - [x] Preserve normal close/switch behavior for notes that still exist.
+- [x] Retarget the vault selection when the open note is renamed from the
+      editor, so the next vault refresh does not mistake the old path for an
+      external deletion and close the editor.
 - [x] Add watcher-driven tests for deleting the open note and deleting its
       parent directory.
 - [x] `analyze_files`/`flutter analyze` clean; targeted controller/shell tests
@@ -169,9 +172,12 @@ the parent reviews, verifies, ticks, and commits each task in order.
   - [x] External deletion of the containing directory does the same.
   - [x] The deleted file does not reappear after close, autosave, or refresh.
   - [x] Existing notes remain editable and selectable after unrelated refreshes.
+  - [x] Renaming the open note in the editor keeps it selected and open on the
+        new path after the next vault refresh.
 - **Verification (TDD: yes):**
   - [x] `dart-add-unit-test` — controller selection reconciliation.
   - [x] `flutter-add-widget-test` — editor closes and file stays deleted.
+  - [x] `flutter-add-widget-test` — title rename survives a vault refresh.
 - **Files likely touched:**
   - `lib/logic/vault_controller.dart`
   - `lib/logic/editor_controller.dart`

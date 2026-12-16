@@ -550,6 +550,23 @@ void main() {
       expect(controller.notes.map((n) => n.path), isNot(contains(note.path)));
     });
 
+    test('renaming the selected note retargets it before refresh (Task 3)', () async {
+      final controller = makeController();
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.openVault(vaultDir.path);
+      final note = await controller.createNote(title: 'Before', body: 'body');
+      controller.selectNote(note);
+
+      final renamed = await controller.renameNote(note.path, 'After');
+      await controller.refresh();
+
+      expect(renamed.path, 'After.md');
+      expect(controller.selectedNotePath, 'After.md');
+      expect(controller.notes.map((n) => n.path), contains('After.md'));
+      expect(controller.notes.map((n) => n.path), isNot(contains('Before.md')));
+    });
+
     test('an unrelated refresh leaves the selection intact', () async {
       final controller = makeController();
       addTearDown(controller.dispose);

@@ -24,6 +24,7 @@ class VaultController extends ChangeNotifier {
   VaultRepository? _vault;
   StreamSubscription<WatchEvent>? _watchSub;
   Timer? _refreshDebounce;
+  String? _renamingSelectedPath;
   bool _disposed = false;
   List<Note> _notes = [];
   Set<String> _pinned = {};
@@ -290,6 +291,30 @@ class VaultController extends ChangeNotifier {
     return note;
   }
 
+  /// Renames a note and, when it is the current selection, retargets the
+  /// selection to the new path before any watcher refresh can reconcile the
+  /// old path as deleted.
+  ///
+  /// The returned note is the freshly-read renamed note. This method does not
+  /// notify listeners; callers update their local caches first and then call
+  /// [refresh] so the shell observes one consistent rename transition.
+  Future<Note> renameNote(String relPath, String newTitle) async {
+    final isSelected = selectedNote?.path == relPath;
+    if (isSelected) _renamingSelectedPath = relPath;
+    try {
+      final newPath = await _requireVault().renameNote(relPath, newTitle);
+      final renamed = await _requireVault().readNote(newPath);
+      if (isSelected && selectedNote?.path == relPath) {
+        selectedNote = renamed;
+      }
+      return renamed;
+    } finally {
+      if (isSelected && _renamingSelectedPath == relPath) {
+        _renamingSelectedPath = null;
+      }
+    }
+  }
+
   Future<void> trashNote(String relPath) async {
     await _requireVault().trashNote(relPath);
     if (selectedNote?.path == relPath) selectedNote = null;
@@ -431,7 +456,9 @@ class VaultController extends ChangeNotifier {
     // A stale selection points at a note that no longer exists on disk (the
     // file or its containing directory was deleted externally). Clear it so
     // the editor closes rather than autosaving a deleted note back into life.
-    if (selectedNote != null && !notes.any((n) => n.path == selectedNote!.path)) {
+    if (selectedNote != null &&
+        selectedNote!.path != _renamingSelectedPath &&
+        !notes.any((n) => n.path == selectedNote!.path)) {
       selectedNote = null;
     }
     notifyListeners();

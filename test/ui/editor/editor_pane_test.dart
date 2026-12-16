@@ -60,7 +60,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: EditorPane(controller: editorController, importImage: importImage),
+          body: EditorPane(
+            controller: editorController,
+            importImage: importImage,
+            vaultController: vaultController,
+          ),
         ),
       ),
     );
@@ -124,6 +128,37 @@ void main() {
 
     expect(File('${tempDir.path}/vault/Renamed.md').existsSync(), isTrue);
     expect(File('${tempDir.path}/vault/${note.path}').existsSync(), isFalse);
+  });
+
+  testWidgets('title rename retargets the vault selection before refresh (Task 3)', (tester) async {
+    final note = await real(
+      () => vaultController.createNote(title: 'Before', body: 'kept body'),
+      tester,
+    );
+    vaultController.selectNote(note);
+    await real(() => editorController.open(note), tester);
+    await pumpEditor(tester);
+
+    expect(vaultController.selectedNotePath, 'Before.md');
+
+    final titleFinder = find.widgetWithText(TextField, 'Before');
+    final titleField = tester.widget<TextField>(titleFinder);
+    await tester.enterText(titleFinder, 'After');
+    await tester.pump();
+
+    await real(() async {
+      titleField.onSubmitted?.call('After');
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await vaultController.refresh();
+    }, tester);
+    await tester.pump();
+    await tester.pump();
+
+    expect(File('${tempDir.path}/vault/After.md').existsSync(), isTrue);
+    expect(vaultController.selectedNotePath, 'After.md');
+    expect(editorController.current?.path, 'After.md');
+    expect(find.widgetWithText(TextField, 'After'), findsOneWidget);
+    expect(find.byKey(const Key('editor-body')), findsOneWidget);
   });
 
   testWidgets('opening another note while editing the title commits the rename', (tester) async {
